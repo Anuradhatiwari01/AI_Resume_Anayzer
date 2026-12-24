@@ -54,7 +54,7 @@ def analyze_with_groq(resume_text: str) -> Dict[str, Any]:
     try:
         client = Groq(api_key=os.getenv("GROQ_API_KEY"))
         response = client.chat.completions.create(
-            model="llama-3.3-70b-versatile",
+            model="openai/gpt-oss-120b",
             messages=[
                 {"role": "system", "content": get_system_prompt()},
                 {"role": "user", "content": f"Analyze this resume:\n\n{resume_text}"}
