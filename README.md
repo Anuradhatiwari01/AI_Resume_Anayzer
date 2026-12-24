@@ -1,16 +1,35 @@
-# React + Vite
+# AI Resume Analyzer
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Upload a resume (PDF or DOCX, up to 5 MB) and get AI feedback: ATS and job match scores, section scores, missing skills and suggestions. Past results are kept in the browser.
 
-Currently, two official plugins are available:
+- **Frontend:** React, Vite, Tailwind CSS
+- **Backend:** FastAPI, in [`backend/`](backend/)
+- **AI:** Groq, with OpenAI as a fallback
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Run it
 
-## React Compiler
+You need Python 3 and Node.js 20.19+ or 22.12+. Run both parts in separate terminals.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+### 1. Backend (port 8000)
 
-## Expanding the ESLint configuration
+```bash
+cd backend
+python -m venv venv
+source venv/bin/activate        # Windows: venv\Scripts\activate
+pip install -r requirements.txt
+export GROQ_API_KEY=your_key    # PowerShell: $env:GROQ_API_KEY="your_key"
+uvicorn main:app --port 8000
+```
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+You can set `OPENAI_API_KEY` instead. **Without a working key the app still runs, but it shows fixed sample results, not an analysis of your resume.**
+
+### 2. Frontend (port 5173)
+
+From the project root:
+
+```bash
+npm install
+npm run dev
+```
+
+Open http://localhost:5173/upload and choose a resume.
