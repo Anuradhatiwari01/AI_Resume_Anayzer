@@ -73,6 +73,15 @@ class Report(BaseModel):
     resume: ResumeFacts
 
 
+class ReportSummary(BaseModel):
+    id: UUID
+    created_at: datetime
+    file_name: str
+    job_title: str | None
+    score_type: Literal["resume_quality", "job_match"]
+    overall_score: int
+
+
 class ErrorDetail(BaseModel):
     code: ErrorCode
     message: str

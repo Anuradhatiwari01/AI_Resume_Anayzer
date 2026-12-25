@@ -18,6 +18,7 @@ STATUS: dict[ErrorCode, int] = {
     "UNREADABLE_FILE": 422,
     "NO_TEXT_FOUND": 422,
     "VALIDATION_ERROR": 422,
+    "MISSING_OWNER_TOKEN": 401,
     "NOT_FOUND": 404,
     "INTERNAL": 500,
 }

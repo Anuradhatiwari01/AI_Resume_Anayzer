@@ -61,7 +61,7 @@ This is **not** a real ATS result. No standard ATS score exists, so the app call
 
 ## Caching
 
-The same owner sending the same text, job description, job title and scoring version gets the stored report back, without a new LLM call. Reports made while the LLM was unavailable are not reused.
+The same owner sending the same file, job description, job title and scoring version gets the stored report back without re-reading it. From Phase 6, a report made while the LLM was unavailable is replaced, not reused. A cached report keeps its original years of experience, even if a current job has since grown longer.
 
 ## Known limits
 

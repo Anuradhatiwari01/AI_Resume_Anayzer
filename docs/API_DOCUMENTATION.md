@@ -2,7 +2,7 @@
 
 Base path `/api/v1`. The exact source is `frontend/openapi.json`, exported from FastAPI; the frontend types are generated from it.
 
-**Built so far (Phase 3):** `GET /health` and `POST /analyses` with `file`, `job_title` and `job_description`, returning the report below without `ai` (added in Phase 6). Nothing is saved yet and no token is needed. The endpoints for saved reports are the target.
+**Built so far (Phase 4):** every endpoint below. The report has no `ai` field yet (Phase 6).
 
 All `analyses` requests need the header `X-Owner-Token` (32 random bytes, URL-safe).
 

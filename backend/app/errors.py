@@ -6,6 +6,7 @@ ErrorCode = Literal[
     "UNREADABLE_FILE",
     "NO_TEXT_FOUND",
     "VALIDATION_ERROR",
+    "MISSING_OWNER_TOKEN",
     "NOT_FOUND",
     "INTERNAL",
 ]
