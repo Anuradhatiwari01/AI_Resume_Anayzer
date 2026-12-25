@@ -61,6 +61,57 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /**
+         * Ai
+         * @description What the language model added. None of it changes the score.
+         */
+        Ai: {
+            /**
+             * Status
+             * @default off
+             * @enum {string}
+             */
+            status: "ok" | "unavailable" | "off";
+            /** Summary */
+            summary: string | null;
+            /**
+             * Resume Skills
+             * @default []
+             */
+            resume_skills: string[];
+            /**
+             * Job Skills
+             * @default []
+             */
+            job_skills: components["schemas"]["AiJobSkill"][];
+            /**
+             * Shown Skills
+             * @default []
+             */
+            shown_skills: components["schemas"]["AiShownSkill"][];
+        };
+        /** AiJobSkill */
+        AiJobSkill: {
+            /** Name */
+            name: string;
+            /**
+             * Importance
+             * @enum {string}
+             */
+            importance: "required" | "preferred";
+            /** In Resume */
+            in_resume: boolean;
+        };
+        /**
+         * AiShownSkill
+         * @description A missing skill that a resume line may show in other words.
+         */
+        AiShownSkill: {
+            /** Name */
+            name: string;
+            /** Evidence */
+            evidence: string;
+        };
         /** Body_create_analysis_api_v1_analyses_post */
         Body_create_analysis_api_v1_analyses_post: {
             /**
@@ -176,9 +227,9 @@ export interface components {
             reason: string;
             /**
              * Source
-             * @constant
+             * @enum {string}
              */
-            source: "rule";
+            source: "rule" | "ai";
         };
         /** Report */
         Report: {
@@ -221,6 +272,15 @@ export interface components {
              * @enum {string}
              */
             semantic_status: "ok" | "unavailable" | "not_used";
+            /**
+             * @default {
+             *       "status": "off",
+             *       "resume_skills": [],
+             *       "job_skills": [],
+             *       "shown_skills": []
+             *     }
+             */
+            ai: components["schemas"]["Ai"];
         };
         /** ReportSummary */
         ReportSummary: {

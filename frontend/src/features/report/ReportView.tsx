@@ -1,6 +1,7 @@
 import { CircleCheck } from "lucide-react";
 
 import type { Report } from "../../api/client";
+import AiNotes from "./AiNotes";
 import ResumeFacts from "./ResumeFacts";
 
 const CARD = "rounded-2xl border border-zinc-800 p-4";
@@ -72,7 +73,7 @@ function Recommendations({ items }: { items: Report["recommendations"] }) {
           <li key={item.id}>
             <p>
               <span className={`mr-2 text-xs uppercase ${PRIORITY_COLOUR[item.priority]}`}>
-                {item.priority}
+                {item.source === "ai" ? "AI" : item.priority}
               </span>
               {item.message}
             </p>
@@ -112,6 +113,7 @@ export default function ReportView({ report, onReset }: { report: Report; onRese
       {report.components.length > 1 && <Breakdown parts={report.components} />}
       <MissingSkills missing={report.skills.missing} />
       <Recommendations items={report.recommendations} />
+      <AiNotes ai={report.ai} />
 
       {passed.length > 0 && (
         <div className={CARD}>

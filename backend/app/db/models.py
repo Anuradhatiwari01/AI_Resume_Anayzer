@@ -1,8 +1,18 @@
 import uuid
-from datetime import datetime
+from datetime import date, datetime
 from typing import Any
 
-from sqlalchemy import CHAR, CheckConstraint, DateTime, Index, SmallInteger, Text, func
+from sqlalchemy import (
+    CHAR,
+    CheckConstraint,
+    Date,
+    DateTime,
+    Index,
+    Integer,
+    SmallInteger,
+    Text,
+    func,
+)
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
@@ -33,3 +43,12 @@ class Analysis(Base):
         Index("uq_analyses_owner_input", "owner_hash", "input_hash", unique=True),
         Index("ix_analyses_expires", "expires_at"),
     )
+
+
+class LlmUsage(Base):
+    """Requests sent to the language model, so that a restart keeps the daily budget."""
+
+    __tablename__ = "llm_usage"
+
+    day: Mapped[date] = mapped_column(Date, primary_key=True)
+    requests: Mapped[int] = mapped_column(Integer, server_default="0")

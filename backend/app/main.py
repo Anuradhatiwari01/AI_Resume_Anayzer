@@ -4,14 +4,31 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy import Engine
+from sqlalchemy.orm import Session
 
 from app.api import analyses, health
 from app.api.errors import add_error_handling
 from app.api.limits import add_body_limit
 from app.config import Settings
-from app.db import make_engine
+from app.db import make_engine, repository
 from app.db.cleanup import Cleanup
+from app.llm.advisor import Advisor, Groq
 from app.matching.semantic import warm_up
+
+
+def make_advisor(settings: Settings, engine: Engine | None) -> Advisor | None:
+    """The language model, or None when it is switched off or cannot be budgeted."""
+    key = settings.groq_api_key.get_secret_value() if settings.groq_api_key else ""
+    if not (settings.llm_enabled and key and engine):
+        return None
+
+    def reserve() -> bool:
+        # Its own session: the call runs in another thread.
+        with Session(engine) as session:
+            return repository.reserve_llm_request(session, settings.llm_daily_limit)
+
+    return Advisor(Groq(key), reserve)
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -32,6 +49,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app = FastAPI(title="ResumeLens API", lifespan=lifespan)
     app.state.settings = settings
     app.state.engine = engine
+    app.state.advisor = make_advisor(settings, engine)
     app.state.cleanup = Cleanup(engine) if engine else None
     add_body_limit(app)
     add_error_handling(app)

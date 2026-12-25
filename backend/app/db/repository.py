@@ -1,13 +1,13 @@
 """All queries. Each read and delete is limited to one owner and ignores expired rows."""
 
 import uuid
-from datetime import timedelta
+from datetime import UTC, date, datetime, timedelta
 
 from sqlalchemy import delete, func, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
-from app.db.models import Analysis
+from app.db.models import Analysis, LlmUsage
 from app.schemas import Report
 
 RETENTION = timedelta(days=30)
@@ -66,3 +66,18 @@ def remove(session: Session, owner_hash: str, analysis_id: uuid.UUID) -> bool:
 def purge_expired(session: Session) -> None:
     session.execute(delete(Analysis).where(Analysis.expires_at <= func.now()))
     session.commit()
+
+
+def reserve_llm_request(session: Session, limit: int, day: date | None = None) -> bool:
+    """Take one request from the day's budget (UTC). False when none is left."""
+    if limit <= 0:
+        return False
+    statement = insert(LlmUsage).values(day=day or datetime.now(UTC).date(), requests=1)
+    statement = statement.on_conflict_do_update(
+        index_elements=["day"],
+        set_={"requests": LlmUsage.requests + 1},
+        where=LlmUsage.requests < limit,
+    ).returning(LlmUsage.requests)
+    taken = session.execute(statement).first() is not None
+    session.commit()
+    return taken

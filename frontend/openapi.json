@@ -375,6 +375,111 @@
   },
   "components": {
     "schemas": {
+      "Ai": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "unavailable",
+              "off"
+            ],
+            "title": "Status",
+            "default": "off"
+          },
+          "summary": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Summary"
+          },
+          "resume_skills": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Resume Skills",
+            "default": []
+          },
+          "job_skills": {
+            "items": {
+              "$ref": "#/components/schemas/AiJobSkill"
+            },
+            "type": "array",
+            "title": "Job Skills",
+            "default": []
+          },
+          "shown_skills": {
+            "items": {
+              "$ref": "#/components/schemas/AiShownSkill"
+            },
+            "type": "array",
+            "title": "Shown Skills",
+            "default": []
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "summary",
+          "resume_skills",
+          "job_skills",
+          "shown_skills"
+        ],
+        "title": "Ai",
+        "description": "What the language model added. None of it changes the score."
+      },
+      "AiJobSkill": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "importance": {
+            "type": "string",
+            "enum": [
+              "required",
+              "preferred"
+            ],
+            "title": "Importance"
+          },
+          "in_resume": {
+            "type": "boolean",
+            "title": "In Resume"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "importance",
+          "in_resume"
+        ],
+        "title": "AiJobSkill"
+      },
+      "AiShownSkill": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "evidence": {
+            "type": "string",
+            "title": "Evidence"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "evidence"
+        ],
+        "title": "AiShownSkill",
+        "description": "A missing skill that a resume line may show in other words."
+      },
       "Body_create_analysis_api_v1_analyses_post": {
         "properties": {
           "file": {
@@ -642,7 +747,10 @@
           },
           "source": {
             "type": "string",
-            "const": "rule",
+            "enum": [
+              "rule",
+              "ai"
+            ],
             "title": "Source"
           }
         },
@@ -744,6 +852,15 @@
             ],
             "title": "Semantic Status",
             "default": "not_used"
+          },
+          "ai": {
+            "$ref": "#/components/schemas/Ai",
+            "default": {
+              "status": "off",
+              "resume_skills": [],
+              "job_skills": [],
+              "shown_skills": []
+            }
           }
         },
         "type": "object",
@@ -761,7 +878,8 @@
           "recommendations",
           "warnings",
           "resume",
-          "semantic_status"
+          "semantic_status",
+          "ai"
         ],
         "title": "Report"
       },
