@@ -5,7 +5,7 @@ import pytest
 from app.api import analyses
 from app.parsing import MAX_BYTES
 from export_openapi import TARGET
-from tests.files import LINES, make_docx, make_pdf
+from tests.files import LINES, make_docx, make_pdf, make_table_docx
 
 
 def upload(api, name: str, content: bytes):
@@ -27,6 +27,42 @@ def test_analyzes_pdf_and_docx(api, name, build):
     assert report["overall_score"] == 90
 
 
+@pytest.mark.parametrize(
+    ("name", "content"),
+    [
+        ("plain.pdf", make_pdf()),
+        ("plain.docx", make_docx()),
+        ("table.docx", make_table_docx()),
+    ],
+    ids=["pdf", "docx", "table-with-header"],
+)
+def test_reads_facts_from_each_layout(api, name, content):
+    report = upload(api, name, content).json()
+
+    assert report["overall_score"] == 90
+    assert {"Python", "FastAPI", "PostgreSQL", "Git", "Linux", "REST APIs"} <= set(
+        report["resume"]["skills"]
+    )
+    assert report["resume"]["experience_years"] == 2.0
+    assert report["resume"]["degrees"] == ["Bachelor's"]
+
+
+def test_two_column_pdf_still_yields_skills(api):
+    # Reading order mixes the columns (a known limit), but words stay whole.
+    main, side = LINES[:9], ["Skills", "Python, Docker", "Redis"]
+
+    report = upload(api, "columns.pdf", make_pdf(main, right=side)).json()
+
+    assert {"Python", "Docker", "Redis", "FastAPI"} <= set(report["resume"]["skills"])
+
+
+def test_oversized_request_is_refused_before_reading(api):
+    response = api.post("/api/v1/analyses", content=b"0" * (MAX_BYTES * 2))
+
+    assert response.status_code == 413
+    assert response.json()["error"]["code"] == "FILE_TOO_LARGE"
+
+
 def test_score_follows_the_content(api):
     plain = ["I am a hard working person looking for a good opportunity in a company."] * 4
 
@@ -43,10 +79,20 @@ def test_score_follows_the_content(api):
         ("broken.pdf", b"%PDF-1.4 broken", 422, "UNREADABLE_FILE"),
         ("broken.docx", b"PK broken", 422, "UNREADABLE_FILE"),
         ("empty.docx", make_docx([]), 422, "NO_TEXT_FOUND"),
+        ("scan.pdf", make_pdf([]), 422, "NO_TEXT_FOUND"),
         ("huge.pdf", b"%PDF-" + b"0" * MAX_BYTES, 413, "FILE_TOO_LARGE"),
         ("long.pdf", make_pdf(LINES, pages=11), 413, "FILE_TOO_LARGE"),
     ],
-    ids=["extension", "signature", "bad-pdf", "bad-docx", "no-text", "too-big", "too-long"],
+    ids=[
+        "extension",
+        "signature",
+        "bad-pdf",
+        "bad-docx",
+        "no-text",
+        "scanned",
+        "too-big",
+        "too-long",
+    ],
 )
 def test_rejects_bad_files(api, name, content, status, code):
     response = upload(api, name, content)

@@ -2,7 +2,7 @@
 
 Base path `/api/v1`. The exact source is `frontend/openapi.json`, exported from FastAPI; the frontend types are generated from it.
 
-**Built so far (Phase 1):** `GET /health` and `POST /analyses` with only `file`. The report has `id`, `created_at`, `file_name`, `score_type` (`resume_quality`), `scoring_version`, `overall_score` and `checks`. Nothing is saved yet and no token is needed. The rest of this page is the target.
+**Built so far (Phase 2):** `GET /health` and `POST /analyses` with only `file`. The report has `id`, `created_at`, `file_name`, `score_type` (`resume_quality`), `scoring_version`, `overall_score`, `checks` and `resume` (`skills`, `experience_years`, `degrees`; empty or `null` when not found). Nothing is saved yet and no token is needed. The rest of this page is the target.
 
 All `analyses` requests need the header `X-Owner-Token` (32 random bytes, URL-safe).
 

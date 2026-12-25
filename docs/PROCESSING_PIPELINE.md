@@ -65,4 +65,4 @@ The same owner sending the same text, job description, job title and scoring ver
 
 ## Known limits
 
-Two-column PDFs can be read out of order. Scanned images cannot be read. Skills missing from the dictionary are found only with the LLM.
+Two-column PDFs can be read out of order. Text inside Word text boxes is not read. Scanned images cannot be read. Skills missing from the dictionary are found only with the LLM.

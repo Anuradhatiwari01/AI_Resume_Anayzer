@@ -5,6 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.api import analyses, health
 from app.api.errors import add_error_handling
+from app.api.limits import add_body_limit
 from app.config import Settings
 
 
@@ -14,6 +15,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     app = FastAPI(title="ResumeLens API")
     app.state.settings = settings
+    add_body_limit(app)
     add_error_handling(app)
     app.add_middleware(
         CORSMiddleware,

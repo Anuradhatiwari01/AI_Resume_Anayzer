@@ -1,10 +1,13 @@
 import io
 import re
+import unicodedata
 import zipfile
+from collections.abc import Iterator
 from pathlib import Path
 
 import pdfplumber
 from docx import Document
+from docx.table import Table
 
 from app.errors import AppError
 
@@ -37,7 +40,7 @@ def extract_text(content: bytes, file_name: str) -> str:
             "UNREADABLE_FILE", "The file could not be read. It may be damaged."
         ) from error
 
-    text = re.sub(r"[ \t]+", " ", text).strip()
+    text = clean_text(text)
     if len(text) < MIN_TEXT_CHARS:
         raise AppError(
             "NO_TEXT_FOUND",
@@ -58,10 +61,36 @@ def _read_docx(content: bytes) -> str:
         if sum(item.file_size for item in archive.infolist()) > MAX_DOCX_UNZIPPED_BYTES:
             raise AppError("FILE_TOO_LARGE", "The document is too large once unpacked.")
 
-    lines = []
-    for paragraph in Document(io.BytesIO(content)).paragraphs:
-        # Word keeps list bullets in the style, not in the text.
-        style = paragraph.style.name if paragraph.style is not None else ""
-        prefix = "• " if style.startswith("List") and paragraph.text else ""
-        lines.append(prefix + paragraph.text)
+    document = Document(io.BytesIO(content))
+    # Contact details are often in the page header.
+    headers = [line for section in document.sections for line in _lines(section.header)]
+    footers = [line for section in document.sections for line in _lines(section.footer)]
+    lines = [*dict.fromkeys(headers), *_lines(document), *dict.fromkeys(footers)]
     return "\n".join(lines)
+
+
+def _lines(container) -> Iterator[str]:
+    """Text lines of a document, header or table cell, in reading order."""
+    for block in container.iter_inner_content():
+        if isinstance(block, Table):
+            for row in block.rows:
+                # A merged cell is returned once per column it covers.
+                for cell in {cell._tc: cell for cell in row.cells}.values():
+                    yield from _lines(cell)
+            continue
+        # Word keeps list bullets in the style or numbering, not in the text.
+        style = block.style.name if block.style is not None else ""
+        properties = block._p.pPr
+        is_list = style.startswith("List") or (
+            properties is not None and properties.numPr is not None
+        )
+        yield f"• {block.text}" if is_list and block.text else block.text
+
+
+def clean_text(text: str) -> str:
+    """Make text from different files look alike."""
+    text = unicodedata.normalize("NFKC", text)  # joined letters such as "ﬁ" become "fi"
+    text = text.replace("(cid:127)", "•")
+    text = re.sub(r"(?<=[a-z])-\n(?=[a-z])", "", text)  # words split across lines
+    text = re.sub(r"[ \t]+", " ", text)
+    return re.sub(r"\n{3,}", "\n\n", text).strip()

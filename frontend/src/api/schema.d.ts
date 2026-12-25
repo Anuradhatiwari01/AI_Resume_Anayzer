@@ -113,6 +113,19 @@ export interface components {
             overall_score: number;
             /** Checks */
             checks: components["schemas"]["Check"][];
+            resume: components["schemas"]["ResumeFacts"];
+        };
+        /**
+         * ResumeFacts
+         * @description What was read from the resume. A missing value is left empty, never guessed.
+         */
+        ResumeFacts: {
+            /** Skills */
+            skills: string[];
+            /** Experience Years */
+            experience_years: number | null;
+            /** Degrees */
+            degrees: string[];
         };
     };
     responses: never;

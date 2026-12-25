@@ -1,12 +1,10 @@
 import re
 
+from app.extraction.contact import EMAIL, PHONE
 from app.schemas import Check
 
 SCORING_VERSION = "1"
 
-EMAIL = re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+")
-# At least 10 digits, so that year ranges are not read as phone numbers.
-PHONE = re.compile(r"(?<!\d)\+?\d(?:[ \-().]{0,2}\d){9,13}(?!\d)")
 BULLET = re.compile(r"^\s*(?:[•▪●‣◦*]|-\s)\s*(.+)$", re.MULTILINE)
 
 MIN_WORDS = 150
@@ -14,14 +12,7 @@ MAX_WORDS = 1200
 MIN_QUANTIFIED_SHARE = 0.3
 
 
-def _has_heading(text: str, names: str) -> bool:
-    return (
-        re.search(rf"^\s*(?:{names})\b[^\n]{{0,30}}$", text, re.IGNORECASE | re.MULTILINE)
-        is not None
-    )
-
-
-def run_checks(text: str) -> tuple[int, list[Check]]:
+def run_checks(text: str, sections: dict[str, str]) -> tuple[int, list[Check]]:
     """Return the resume quality score (0 to 100) and the checks behind it."""
     bullets = BULLET.findall(text)
     quantified = sum(1 for bullet in bullets if re.search(r"\d", bullet))
@@ -34,21 +25,21 @@ def run_checks(text: str) -> tuple[int, list[Check]]:
         (
             "experience_section",
             15,
-            _has_heading(text, "(?:work |professional )?experience|employment|internships?"),
+            "experience" in sections,
             "Experience section found.",
             "Add a section headed 'Experience'.",
         ),
         (
             "education_section",
             10,
-            _has_heading(text, "education|academics?"),
+            "education" in sections,
             "Education section found.",
             "Add a section headed 'Education'.",
         ),
         (
             "skills_section",
             15,
-            _has_heading(text, "(?:technical |key )?skills"),
+            "skills" in sections,
             "Skills section found.",
             "Add a section headed 'Skills'.",
         ),
