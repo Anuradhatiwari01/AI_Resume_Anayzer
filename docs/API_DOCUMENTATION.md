@@ -92,10 +92,10 @@ List items contain `id`, `created_at`, `file_name`, `job_title`, `score_type` an
 |---|---|
 | 401 | `MISSING_OWNER_TOKEN` |
 | 404 | `NOT_FOUND` (also for another owner's report) |
-| 413 | `FILE_TOO_LARGE` (over 5 MB, 10 pages or 20 MB unpacked) |
+| 413 | `FILE_TOO_LARGE` (over 5 MB, 10 pages, 50,000 characters of text, 20,000 objects in a PDF, or a DOCX over 20 MB unpacked or 3 MB of XML) |
 | 415 | `INVALID_FILE_TYPE` |
 | 422 | `VALIDATION_ERROR`, `UNREADABLE_FILE`, `NO_TEXT_FOUND` |
-| 429 | `RATE_LIMITED` (sends `Retry-After`) |
+| 429 | `RATE_LIMITED`: `POST /analyses` only, over 20 new reports a day from one address (`Retry-After` gives the seconds to midnight UTC). A saved report does not count |
 | 500 | `INTERNAL` |
 
 An unavailable LLM is not an error: the upload succeeds with `ai.status` `unavailable`.

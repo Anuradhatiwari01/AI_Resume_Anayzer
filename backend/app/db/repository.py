@@ -7,7 +7,7 @@ from sqlalchemy import delete, func, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
-from app.db.models import Analysis, LlmUsage
+from app.db.models import Analysis, LlmUsage, UploadUsage
 from app.schemas import Report
 
 RETENTION = timedelta(days=30)
@@ -65,19 +65,35 @@ def remove(session: Session, owner_hash: str, analysis_id: uuid.UUID) -> bool:
 
 def purge_expired(session: Session) -> None:
     session.execute(delete(Analysis).where(Analysis.expires_at <= func.now()))
+    session.execute(delete(UploadUsage).where(UploadUsage.day < _today()))
     session.commit()
+
+
+def _today() -> date:
+    return datetime.now(UTC).date()
+
+
+def _reserve(session: Session, model, key: dict, limit: int) -> bool:
+    """Add one to the counter at `key` unless it has reached the limit."""
+    if limit <= 0:
+        return False
+    statement = insert(model).values(**key, requests=1)
+    statement = statement.on_conflict_do_update(
+        index_elements=list(key),
+        set_={"requests": model.requests + 1},
+        where=model.requests < limit,
+    ).returning(model.requests)
+    taken = session.execute(statement).first() is not None
+    session.commit()
+    return taken
 
 
 def reserve_llm_request(session: Session, limit: int, day: date | None = None) -> bool:
     """Take one request from the day's budget (UTC). False when none is left."""
-    if limit <= 0:
-        return False
-    statement = insert(LlmUsage).values(day=day or datetime.now(UTC).date(), requests=1)
-    statement = statement.on_conflict_do_update(
-        index_elements=["day"],
-        set_={"requests": LlmUsage.requests + 1},
-        where=LlmUsage.requests < limit,
-    ).returning(LlmUsage.requests)
-    taken = session.execute(statement).first() is not None
-    session.commit()
-    return taken
+    return _reserve(session, LlmUsage, {"day": day or _today()}, limit)
+
+
+def reserve_upload(session: Session, client_hash: str, limit: int, day: date | None = None) -> bool:
+    """Count one analysis for one visitor (UTC day). False when they have none left."""
+    key = {"day": day or _today(), "client_hash": client_hash}
+    return _reserve(session, UploadUsage, key, limit)

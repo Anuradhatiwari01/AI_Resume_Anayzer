@@ -1,7 +1,7 @@
 const FACTS = [
   ["A score you can check", "See how each part of it was worked out."],
   ["What to change", "Missing skills and fixes, each with a reason."],
-  ["No account", "Your file is not saved. Reports are deleted after 30 days."],
+  ["No account", "Nothing to sign up for. Your file is not saved."],
 ] as const;
 
 export function Intro() {

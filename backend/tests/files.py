@@ -1,6 +1,7 @@
 """Made-up resume files for tests."""
 
 import io
+import zipfile
 
 from docx import Document
 
@@ -28,6 +29,19 @@ def make_docx(lines: list[str] = LINES) -> bytes:
     return buffer.getvalue()
 
 
+def make_padded_docx(tags: int) -> bytes:
+    """A normal resume with empty XML tags added: small on disk, slow to read."""
+    source = zipfile.ZipFile(io.BytesIO(make_docx()))
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as target:
+        for part in source.infolist():
+            data = source.read(part)
+            if part.filename == "word/document.xml":
+                data = data.replace(b"</w:p>", b"<w:r/>" * tags + b"</w:p>", 1)
+            target.writestr(part.filename, data)
+    return buffer.getvalue()
+
+
 def make_table_docx(rows: list[str] = LINES) -> bytes:
     """A resume laid out entirely in a table, with the contact line in the header."""
     document = Document()
@@ -47,11 +61,14 @@ def _column(lines: list[str], x: int) -> str:
     )
 
 
-def make_pdf(lines: list[str] = LINES, pages: int = 1, right: list[str] | None = None) -> bytes:
+def make_pdf(
+    lines: list[str] = LINES, pages: int = 1, right: list[str] | None = None, shapes: int = 0
+) -> bytes:
     """Build a small valid PDF with one line of text per entry."""
     stream = _column(lines, 50)
     if right:
         stream += " " + _column(right, 340)
+    stream += " 1 1 2 2 re f" * shapes
 
     page_ids = [4 + index * 2 for index in range(pages)]
     objects = [

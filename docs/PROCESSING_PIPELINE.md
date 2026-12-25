@@ -14,8 +14,8 @@ job description -> job facts ---------------------------------+
 
 | # | Stage | Work | Failure |
 |---|---|---|---|
-| 1 | Validate | Extension, file signature, 5 MB, 10 PDF pages, unzipped DOCX size | Reject request |
-| 2 | Extract text | PDF pages; DOCX paragraphs, tables, header and footer | `UNREADABLE_FILE` |
+| 1 | Validate | Extension, file signature, 5 MB, 10 PDF pages and 20,000 PDF objects, unzipped DOCX and XML size, 50,000 characters | Reject request |
+| 2 | Extract text | PDF pages; DOCX paragraphs, tables, header and footer. One file at a time, to stay inside memory | `UNREADABLE_FILE` |
 | 3 | Clean | Fix spacing, hyphenation and bullets; require about 200 characters | `NO_TEXT_FOUND` (often a scanned file) |
 | 4 | Sections | Match headings and their aliases | Warning, treat as one block |
 | 5 | Resume facts | Contact by pattern; skills from dictionary; date ranges to total years, overlaps merged; degrees | Missing values stay empty, never guessed |

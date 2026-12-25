@@ -34,6 +34,8 @@ def make_advisor(settings: Settings, engine: Engine | None) -> Advisor | None:
 def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or Settings()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
+    # Its warnings quote objects from inside the uploaded file.
+    logging.getLogger("pdfminer").setLevel(logging.ERROR)
 
     engine = make_engine(settings.database_url) if settings.database_url else None
 

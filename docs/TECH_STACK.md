@@ -9,7 +9,7 @@ Exact versions are pinned in the lock files when each part is added.
 | Frontend | React 19, Vite, Tailwind 4 | Already known and reusable | Next.js: server rendering not needed |
 | Frontend language | TypeScript 6.0 | API types generated from the backend, so the contract cannot drift | JavaScript: mismatches appear only at run time |
 | Backend | Python 3.13, FastAPI, Pydantic | Best parsing and NLP libraries, automatic API schema | Node: weaker document and NLP tooling |
-| PDF | pdfplumber | Works today, permissive licence | PyMuPDF: AGPL licence |
+| PDF | pdfplumber; pypdfium2 counts the text first | Works today, permissive licence | PyMuPDF: AGPL licence |
 | DOCX | python-docx | Standard | |
 | Skill matching | Own skills dictionary, rapidfuzz | Explainable and cheap | spaCy: more memory, little gain for skills |
 | Semantic matching | fastembed with `bge-small-en-v1.5` (ONNX) | Runs locally without PyTorch | sentence-transformers: too large for 512 MB |

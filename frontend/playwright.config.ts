@@ -21,8 +21,8 @@ export default defineConfig({
       command: `${python} -m alembic upgrade head && ${python} -m uvicorn app.main:app --port 8765`,
       cwd: "../backend",
       url: `${API}/api/v1/health`,
-      // Never spend real model calls in a test.
-      env: { LLM_ENABLED: "false" },
+      // Never spend real model calls in a test. Repeated runs must not hit the daily limit.
+      env: { LLM_ENABLED: "false", UPLOADS_PER_DAY: "1000000" },
       timeout: 120_000,
     },
     {

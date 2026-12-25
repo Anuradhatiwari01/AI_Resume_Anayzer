@@ -22,7 +22,7 @@
 
 The old bugs: no sample data presented as real; a failed request shows an error; DOCX tables are read; empty text is rejected; a report survives refresh; logging cannot crash a request on Windows.
 
-Security: oversized file, wrong signature, DOCX zip bomb, other owner's report, instructions hidden in a resume.
+Security: oversized file, wrong signature, DOCX zip bomb, far too much text, small files that are costly to read, other owner's report, instructions hidden in a resume, daily limit per address, forged address header, a crash logged without its message.
 
 ## Quality set
 

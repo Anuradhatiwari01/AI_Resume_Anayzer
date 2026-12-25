@@ -157,7 +157,7 @@ export interface components {
              * Code
              * @enum {string}
              */
-            code: "INVALID_FILE_TYPE" | "FILE_TOO_LARGE" | "UNREADABLE_FILE" | "NO_TEXT_FOUND" | "VALIDATION_ERROR" | "MISSING_OWNER_TOKEN" | "NOT_FOUND" | "INTERNAL";
+            code: "INVALID_FILE_TYPE" | "FILE_TOO_LARGE" | "UNREADABLE_FILE" | "NO_TEXT_FOUND" | "VALIDATION_ERROR" | "MISSING_OWNER_TOKEN" | "NOT_FOUND" | "RATE_LIMITED" | "INTERNAL";
             /** Message */
             message: string;
             /** Request Id */
@@ -467,6 +467,15 @@ export interface operations {
             };
             /** @description Unprocessable Content */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
                 headers: {
                     [name: string]: unknown;
                 };

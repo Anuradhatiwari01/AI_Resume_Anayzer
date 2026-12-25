@@ -1,5 +1,6 @@
 import logging
 import time
+import traceback
 import uuid
 
 from fastapi import FastAPI, Request
@@ -20,6 +21,7 @@ STATUS: dict[ErrorCode, int] = {
     "VALIDATION_ERROR": 422,
     "MISSING_OWNER_TOKEN": 401,
     "NOT_FOUND": 404,
+    "RATE_LIMITED": 429,
     "INTERNAL": 500,
 }
 
@@ -39,7 +41,10 @@ def add_error_handling(app: FastAPI) -> None:
 
     @app.exception_handler(AppError)
     async def handle_app_error(request: Request, error: AppError):
-        return error_response(request, error.code, error.message)
+        response = error_response(request, error.code, error.message)
+        if error.retry_after:
+            response.headers["Retry-After"] = str(error.retry_after)
+        return response
 
     @app.exception_handler(RequestValidationError)
     async def handle_validation_error(request: Request, error: RequestValidationError):
@@ -57,8 +62,14 @@ def add_error_handling(app: FastAPI) -> None:
         started = time.perf_counter()
         try:
             response = await call_next(request)
-        except Exception:
-            logger.exception("request_id=%s unhandled error", request.state.request_id)
+        except Exception as error:
+            # Not logger.exception: the message and its causes can hold resume text.
+            logger.error(
+                "request_id=%s unhandled %s\n%s",
+                request.state.request_id,
+                type(error).__name__,
+                "".join(traceback.format_tb(error.__traceback__)),
+            )
             response = error_response(request, "INTERNAL", "Something went wrong on our side.")
         logger.info(
             "request_id=%s %s %s status=%s ms=%.0f",

@@ -56,6 +56,8 @@ The server image, with the model inside, from `backend/`:
 docker build -t resumelens-backend .
 ```
 
+The image needs `DATABASE_URL`: it updates the tables before it starts serving.
+
 Frontend, from `frontend/`:
 
 ```powershell
@@ -111,8 +113,10 @@ It starts its own backend (port 8765) and frontend (port 5176) with AI off. On W
 | `GROQ_API_KEY` | Optional. Without it the report has no AI part |
 | `LLM_ENABLED` | `false` switches the AI part off (default `true`) |
 | `LLM_DAILY_LIMIT` | Requests to Groq a day (default 90) |
+| `UPLOADS_PER_DAY` | New reports one address can make a day (default 20) |
+| `CLIENT_IP_HEADER` | Header a trusted proxy puts the visitor's address in. Leave empty locally |
 
-Phase 8 adds the frontend's `VITE_API_URL`. `API_URL` changes where the local Vite servers forward `/api`.
+The hosted frontend also needs `VITE_API_URL`: see [Deployment](DEPLOYMENT.md). `API_URL` changes where the local Vite servers forward `/api`.
 
 ## Risk tests (Phase 0)
 
