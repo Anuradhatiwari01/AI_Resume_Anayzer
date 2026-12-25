@@ -101,6 +101,28 @@
             "format": "binary",
             "contentMediaType": "application/octet-stream",
             "title": "File"
+          },
+          "job_description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Job Description"
+          },
+          "job_title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Job Title"
           }
         },
         "type": "object",
@@ -131,6 +153,50 @@
           "message"
         ],
         "title": "Check"
+      },
+      "Component": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "score": {
+            "type": "integer",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Score"
+          },
+          "weight": {
+            "type": "integer",
+            "title": "Weight"
+          },
+          "explanation": {
+            "type": "string",
+            "title": "Explanation"
+          },
+          "evidence": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Evidence"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "label",
+          "score",
+          "weight",
+          "explanation",
+          "evidence"
+        ],
+        "title": "Component",
+        "description": "One named part of the score. The weight is its share of the total, in percent."
       },
       "ErrorDetail": {
         "properties": {
@@ -200,6 +266,104 @@
         ],
         "title": "Health"
       },
+      "MatchedSkill": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "importance": {
+            "type": "string",
+            "enum": [
+              "required",
+              "preferred"
+            ],
+            "title": "Importance"
+          },
+          "match_type": {
+            "type": "string",
+            "enum": [
+              "exact",
+              "alias",
+              "implied"
+            ],
+            "title": "Match Type"
+          },
+          "evidence": {
+            "type": "string",
+            "title": "Evidence"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "importance",
+          "match_type",
+          "evidence"
+        ],
+        "title": "MatchedSkill"
+      },
+      "MissingSkill": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "importance": {
+            "type": "string",
+            "enum": [
+              "required",
+              "preferred"
+            ],
+            "title": "Importance"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "importance"
+        ],
+        "title": "MissingSkill"
+      },
+      "Recommendation": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "priority": {
+            "type": "string",
+            "enum": [
+              "high",
+              "medium",
+              "low"
+            ],
+            "title": "Priority"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          },
+          "source": {
+            "type": "string",
+            "const": "rule",
+            "title": "Source"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "priority",
+          "message",
+          "reason",
+          "source"
+        ],
+        "title": "Recommendation"
+      },
       "Report": {
         "properties": {
           "id": {
@@ -216,9 +380,23 @@
             "type": "string",
             "title": "File Name"
           },
+          "job_title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Job Title"
+          },
           "score_type": {
             "type": "string",
-            "const": "resume_quality",
+            "enum": [
+              "resume_quality",
+              "job_match"
+            ],
             "title": "Score Type"
           },
           "scoring_version": {
@@ -231,12 +409,36 @@
             "minimum": 0.0,
             "title": "Overall Score"
           },
+          "components": {
+            "items": {
+              "$ref": "#/components/schemas/Component"
+            },
+            "type": "array",
+            "title": "Components"
+          },
+          "skills": {
+            "$ref": "#/components/schemas/Skills"
+          },
           "checks": {
             "items": {
               "$ref": "#/components/schemas/Check"
             },
             "type": "array",
             "title": "Checks"
+          },
+          "recommendations": {
+            "items": {
+              "$ref": "#/components/schemas/Recommendation"
+            },
+            "type": "array",
+            "title": "Recommendations"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Warnings"
           },
           "resume": {
             "$ref": "#/components/schemas/ResumeFacts"
@@ -247,10 +449,15 @@
           "id",
           "created_at",
           "file_name",
+          "job_title",
           "score_type",
           "scoring_version",
           "overall_score",
+          "components",
+          "skills",
           "checks",
+          "recommendations",
+          "warnings",
           "resume"
         ],
         "title": "Report"
@@ -291,6 +498,30 @@
         ],
         "title": "ResumeFacts",
         "description": "What was read from the resume. A missing value is left empty, never guessed."
+      },
+      "Skills": {
+        "properties": {
+          "matched": {
+            "items": {
+              "$ref": "#/components/schemas/MatchedSkill"
+            },
+            "type": "array",
+            "title": "Matched"
+          },
+          "missing": {
+            "items": {
+              "$ref": "#/components/schemas/MissingSkill"
+            },
+            "type": "array",
+            "title": "Missing"
+          }
+        },
+        "type": "object",
+        "required": [
+          "matched",
+          "missing"
+        ],
+        "title": "Skills"
       }
     }
   }

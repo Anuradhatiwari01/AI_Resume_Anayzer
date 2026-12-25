@@ -2,17 +2,21 @@ import { FileText, Loader2, Trash2, UploadCloud } from "lucide-react";
 import { useState } from "react";
 import { useDropzone } from "react-dropzone";
 
-import { ACCEPTED_TYPES, validateFile } from "./validateFile";
+import type { Job } from "../../api/client";
+import { ACCEPTED_TYPES, MIN_JOB_CHARS, validateFile } from "./validateFile";
 
 type Props = {
   loading: boolean;
   error: string | null;
-  onAnalyze: (file: File) => void;
+  onAnalyze: (file: File, job: Job) => void;
 };
 
 export default function UploadPanel({ loading, error, onAnalyze }: Props) {
   const [file, setFile] = useState<File | null>(null);
   const [fileError, setFileError] = useState<string | null>(null);
+  const [job, setJob] = useState<Job>({ title: "", description: "" });
+  const length = job.description.trim().length;
+  const tooShort = length > 0 && length < MIN_JOB_CHARS;
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
     accept: ACCEPTED_TYPES,
@@ -61,6 +65,31 @@ export default function UploadPanel({ loading, error, onAnalyze }: Props) {
         </div>
       )}
 
+      <div className="mt-6 space-y-3">
+        <input
+          aria-label="Job title"
+          placeholder="Job title (optional)"
+          maxLength={120}
+          value={job.title}
+          onChange={(event) => setJob({ ...job, title: event.target.value })}
+          className="w-full rounded-2xl border border-zinc-700 bg-transparent px-4 py-3"
+        />
+        <textarea
+          aria-label="Job description"
+          placeholder="Paste the job description to see how well you match (optional)"
+          rows={6}
+          maxLength={10000}
+          value={job.description}
+          onChange={(event) => setJob({ ...job, description: event.target.value })}
+          className="w-full rounded-2xl border border-zinc-700 bg-transparent px-4 py-3"
+        />
+        {tooShort && (
+          <p className="text-sm text-amber-400">
+            Add {MIN_JOB_CHARS - length} more characters, or leave it empty.
+          </p>
+        )}
+      </div>
+
       {message && (
         <p role="alert" className="mt-4 text-center text-red-400">
           {message}
@@ -69,8 +98,8 @@ export default function UploadPanel({ loading, error, onAnalyze }: Props) {
 
       <button
         type="button"
-        disabled={!file || loading}
-        onClick={() => file && onAnalyze(file)}
+        disabled={!file || loading || tooShort}
+        onClick={() => file && onAnalyze(file, job)}
         className="mt-6 flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-violet-600 py-4 font-semibold hover:bg-violet-500 disabled:cursor-not-allowed disabled:opacity-50"
       >
         {loading && <Loader2 className="animate-spin" />}

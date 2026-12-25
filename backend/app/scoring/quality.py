@@ -3,8 +3,6 @@ import re
 from app.extraction.contact import EMAIL, PHONE
 from app.schemas import Check
 
-SCORING_VERSION = "1"
-
 BULLET = re.compile(r"^\s*(?:[•▪●‣◦*]|-\s)\s*(.+)$", re.MULTILINE)
 
 MIN_WORDS = 150

@@ -1,0 +1,35 @@
+{
+  "note": "Made-up data. Labels were written by hand before the first run. Do not tune on 'held_out'.",
+  "jobs": [
+    {
+      "name": "backend",
+      "description": "Backend Developer.\nRequired: Python, FastAPI, SQL, Docker, REST APIs.\nYou have 2+ years of experience building services.\nPreferred: AWS, Redis.",
+      "strong": ["Experience", "Backend Engineer, 2022 - 2025", "- Built REST APIs with Python and FastAPI for 3 products", "- Wrote SQL migrations and ran services in Docker on AWS", "- Added Redis caching, cutting latency by 60%", "Skills", "Python, FastAPI, SQL, Docker, AWS, Redis"],
+      "medium": ["Experience", "Developer, 2024 - 2025", "- Wrote Python scripts and SQL reports for 2 teams", "- Maintained an internal website", "Skills", "Python, SQL, HTML, CSS"],
+      "weak": ["Experience", "Sales Executive, 2023 - 2025", "- Met monthly targets and handled 40 client accounts", "Skills", "Communication, Excel"]
+    },
+    {
+      "name": "frontend",
+      "description": "Frontend Engineer\nRequirements:\n- Strong React and TypeScript\n- HTML, CSS and Git\n- 1+ years of experience\nNice to have:\n- Next.js\n- Tailwind CSS",
+      "strong": ["Experience", "Frontend Developer, 2023 - 2025", "- Built 12 screens in React and TypeScript with Next.js", "- Styled with Tailwind CSS, HTML and CSS", "Skills", "React, TypeScript, HTML, CSS, Git, Next.js, Tailwind CSS"],
+      "medium": ["Experience", "Intern, Jan 2025 - Jun 2025", "- Fixed bugs in a React application", "Skills", "React, JavaScript, HTML, CSS"],
+      "weak": ["Experience", "Lab Assistant, 2024 - 2025", "- Recorded 200 samples", "Skills", "MATLAB, Statistics"]
+    },
+    {
+      "name": "data",
+      "description": "Data Analyst. We need SQL, Excel, Python and Data Visualization skills, with 2 years of experience in analysis. Power BI or Tableau is a plus.",
+      "strong": ["Experience", "Data Analyst, 2022 - 2025", "- Built 15 dashboards in Power BI and Tableau for data visualization", "- Automated reports with Python and SQL", "Skills", "SQL, Excel, Python, Data Visualization, Power BI, Tableau"],
+      "medium": ["Experience", "Operations Associate, 2024 - 2025", "- Tracked stock for 3 warehouses", "Skills", "Excel, SQL"],
+      "weak": ["Experience", "Graphic Designer, 2022 - 2025", "- Designed 30 posters", "Skills", "Figma"]
+    }
+  ],
+  "held_out": [
+    {
+      "name": "devops",
+      "description": "DevOps Engineer. Required skills: Linux, Docker, Kubernetes, Terraform, CI/CD. 3+ years. Good to have: AWS or Azure, Jenkins.",
+      "strong": ["Experience", "DevOps Engineer, 2021 - 2025", "- Ran 40 services on Kubernetes and Docker on AWS", "- Wrote Terraform and CI/CD pipelines in Jenkins on Linux", "Skills", "Linux, Docker, Kubernetes, Terraform, AWS, Jenkins"],
+      "medium": ["Experience", "Support Engineer, 2023 - 2025", "- Managed 25 Linux servers and wrote Docker files", "Skills", "Linux, Docker"],
+      "weak": ["Experience", "Teacher, 2019 - 2025", "- Taught 120 students", "Skills", "Leadership"]
+    }
+  ]
+}

@@ -29,8 +29,39 @@ test("shows the report after a successful upload", async () => {
   respond(
     {
       file_name: "resume.pdf",
-      overall_score: 90,
+      job_title: "Backend Developer",
+      score_type: "job_match",
+      overall_score: 72,
+      components: [
+        {
+          key: "required_skills",
+          label: "Required skills",
+          score: 60,
+          weight: 80,
+          explanation: "3 of 5 required skills found",
+          evidence: ["Python: Built APIs"],
+        },
+        {
+          key: "resume_quality",
+          label: "Resume quality",
+          score: 90,
+          weight: 20,
+          explanation: "7 of 8 resume checks passed",
+          evidence: [],
+        },
+      ],
+      skills: { matched: [], missing: [{ name: "Docker", importance: "required" }] },
       checks: [{ id: "email", passed: true, message: "Email address found." }],
+      recommendations: [
+        {
+          id: "skill:Docker",
+          priority: "high",
+          message: "If you have used Docker, show where.",
+          reason: "The job requires Docker.",
+          source: "rule",
+        },
+      ],
+      warnings: [],
       resume: { skills: ["Python"], experience_years: 2, degrees: [] },
     },
     201,
@@ -40,7 +71,11 @@ test("shows the report after a successful upload", async () => {
   await user.click(analyzeButton());
 
   expect(await screen.findByText("Email address found.")).toBeInTheDocument();
-  expect(screen.getByText("90")).toBeInTheDocument();
+  expect(screen.getByRole("heading", { name: "Job match" })).toBeInTheDocument();
+  expect(screen.getByText("72")).toBeInTheDocument();
+  expect(screen.getByText("3 of 5 required skills found")).toBeInTheDocument();
+  expect(screen.getByRole("list", { name: "Missing skills" })).toHaveTextContent("Docker");
+  expect(screen.getByText("If you have used Docker, show where.")).toBeInTheDocument();
   expect(screen.getByText("Python")).toBeInTheDocument();
   expect(screen.getByText("2 years")).toBeInTheDocument();
 });
@@ -73,4 +108,13 @@ test("rejects an unsupported file before sending it", async () => {
 
   expect(await screen.findByRole("alert")).toHaveTextContent("Only PDF and DOCX");
   expect(analyzeButton()).toBeDisabled();
+});
+
+test("waits for a longer job description before analyzing", async () => {
+  const user = await upload();
+
+  await user.type(screen.getByLabelText("Job description"), "Too short");
+
+  expect(analyzeButton()).toBeDisabled();
+  expect(screen.getByText(/more characters/)).toBeInTheDocument();
 });

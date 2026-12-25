@@ -2,7 +2,7 @@
 
 Base path `/api/v1`. The exact source is `frontend/openapi.json`, exported from FastAPI; the frontend types are generated from it.
 
-**Built so far (Phase 2):** `GET /health` and `POST /analyses` with only `file`. The report has `id`, `created_at`, `file_name`, `score_type` (`resume_quality`), `scoring_version`, `overall_score`, `checks` and `resume` (`skills`, `experience_years`, `degrees`; empty or `null` when not found). Nothing is saved yet and no token is needed. The rest of this page is the target.
+**Built so far (Phase 3):** `GET /health` and `POST /analyses` with `file`, `job_title` and `job_description`, returning the report below without `ai` (added in Phase 6). Nothing is saved yet and no token is needed. The endpoints for saved reports are the target.
 
 All `analyses` requests need the header `X-Owner-Token` (32 random bytes, URL-safe).
 
@@ -54,9 +54,12 @@ All `analyses` requests need the header `X-Owner-Token` (32 random bytes, URL-sa
   "checks": [{ "id": "quantified_bullets", "passed": false, "message": "..." }],
   "recommendations": [{ "id": "r1", "priority": "high", "message": "...", "reason": "...", "source": "rule" }],
   "ai": { "status": "ok", "summary": "..." },
-  "warnings": []
+  "warnings": [],
+  "resume": { "skills": ["Python"], "experience_years": 2.0, "degrees": [] }
 }
 ```
+
+`match_type` is `exact`, `alias` or `implied` (a specific tool proves the general skill).
 
 The numbers above only illustrate the shape. `source` is `rule` or `ai`. When `ai.status` is `unavailable`, `summary` is `null`.
 

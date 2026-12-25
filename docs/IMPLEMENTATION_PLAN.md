@@ -7,7 +7,7 @@ One branch and one pull request per phase. A phase starts only when the one befo
 | 0 | Foundations and risk checks | Plan approved | Done |
 | 1 | End-to-end skeleton | 0 | Done |
 | 2 | Parsing and extraction | 1 | Done |
-| 3 | Job analysis, matching, scoring | 2 | Not started |
+| 3 | Job analysis, matching, scoring | 2 | Done |
 | 4 | Saving and history | 3 | Not started |
 | 5 | Semantic matching | 3, spike A | Not started |
 | 6 | LLM enrichment | 3, 4, spike B | Not started |

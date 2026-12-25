@@ -15,9 +15,13 @@ async function errorMessage(response: Response): Promise<string> {
   return body?.error?.message ?? "The server could not handle the request. Try again.";
 }
 
-export async function analyzeResume(file: File): Promise<Report> {
+export type Job = { title: string; description: string };
+
+export async function analyzeResume(file: File, job: Job): Promise<Report> {
   const form = new FormData();
   form.append("file", file);
+  if (job.title.trim()) form.append("job_title", job.title.trim());
+  if (job.description.trim()) form.append("job_description", job.description.trim());
 
   let response: Response;
   try {
