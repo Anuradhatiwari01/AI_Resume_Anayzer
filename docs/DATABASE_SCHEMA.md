@@ -8,13 +8,12 @@ PostgreSQL, changed only through Alembic migrations (LF line endings). No files 
 |---|---|---|
 | `id` | uuid | primary key |
 | `owner_hash` | char(64) | not null, SHA-256 of the browser token |
-| `input_hash` | char(64) | not null, hash of resume text, job text, job title and scoring version |
+| `input_hash` | char(64) | not null, hash of the file, job text, job title and scoring version |
 | `file_name` | text | not null, max 255 |
 | `job_title` | text | null, max 120 |
 | `overall_score` | smallint | not null, 0 to 100 |
 | `score_type` | text | `job_match` or `resume_quality` |
 | `scoring_version` | text | not null |
-| `ai_status` | text | `ok` or `unavailable` |
 | `report` | jsonb | not null, shape in [API documentation](API_DOCUMENTATION.md) |
 | `created_at` | timestamptz | not null, default `now()` |
 | `expires_at` | timestamptz | not null, `created_at` + 30 days |
@@ -22,10 +21,12 @@ PostgreSQL, changed only through Alembic migrations (LF line endings). No files 
 Indexes:
 
 - `(owner_hash, created_at desc)` for history.
-- Unique `(owner_hash, input_hash)` where `ai_status = 'ok'`, for caching.
+- Unique `(owner_hash, input_hash)`, for reuse. Saving replaces an expired row.
 - `(expires_at)` for cleanup.
 
 ## llm_usage
+
+Added in Phase 6.
 
 | Column | Type | Rules |
 |---|---|---|

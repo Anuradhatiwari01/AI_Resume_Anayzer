@@ -1,0 +1,68 @@
+"""All queries. Each read and delete is limited to one owner and ignores expired rows."""
+
+import uuid
+from datetime import timedelta
+
+from sqlalchemy import delete, func, select
+from sqlalchemy.dialects.postgresql import insert
+from sqlalchemy.orm import Session
+
+from app.db.models import Analysis
+from app.schemas import Report
+
+RETENTION = timedelta(days=30)
+
+
+def _owned(owner_hash: str):
+    return (Analysis.owner_hash == owner_hash, Analysis.expires_at > func.now())
+
+
+def find_by_input(session: Session, owner_hash: str, input_hash: str) -> Report | None:
+    row = session.scalar(
+        select(Analysis).where(*_owned(owner_hash), Analysis.input_hash == input_hash)
+    )
+    return Report.model_validate(row.report) if row else None
+
+
+def save(session: Session, report: Report, owner_hash: str, input_hash: str) -> None:
+    values = {
+        "id": report.id,
+        "owner_hash": owner_hash,
+        "input_hash": input_hash,
+        "file_name": report.file_name,
+        "job_title": report.job_title,
+        "overall_score": report.overall_score,
+        "score_type": report.score_type,
+        "scoring_version": report.scoring_version,
+        "report": report.model_dump(mode="json"),
+        "created_at": report.created_at,
+        "expires_at": report.created_at + RETENTION,
+    }
+    # An expired row not yet purged, or two identical uploads at once, is replaced.
+    statement = insert(Analysis).values(values)
+    session.execute(
+        statement.on_conflict_do_update(index_elements=["owner_hash", "input_hash"], set_=values)
+    )
+    session.commit()
+
+
+def list_recent(session: Session, owner_hash: str, limit: int) -> list[Analysis]:
+    query = select(Analysis).where(*_owned(owner_hash)).order_by(Analysis.created_at.desc())
+    return list(session.scalars(query.limit(limit)))
+
+
+def get(session: Session, owner_hash: str, analysis_id: uuid.UUID) -> Report | None:
+    row = session.scalar(select(Analysis).where(*_owned(owner_hash), Analysis.id == analysis_id))
+    return Report.model_validate(row.report) if row else None
+
+
+def remove(session: Session, owner_hash: str, analysis_id: uuid.UUID) -> bool:
+    statement = delete(Analysis).where(*_owned(owner_hash), Analysis.id == analysis_id)
+    deleted = session.execute(statement.returning(Analysis.id)).first() is not None
+    session.commit()
+    return deleted
+
+
+def purge_expired(session: Session) -> None:
+    session.execute(delete(Analysis).where(Analysis.expires_at <= func.now()))
+    session.commit()

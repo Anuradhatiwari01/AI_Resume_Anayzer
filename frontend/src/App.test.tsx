@@ -1,5 +1,6 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { MemoryRouter } from "react-router-dom";
 import { afterEach, expect, test, vi } from "vitest";
 
 import App from "./App";
@@ -8,6 +9,14 @@ afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
 });
+
+function show(path = "/") {
+  render(
+    <MemoryRouter initialEntries={[path]}>
+      <App />
+    </MemoryRouter>,
+  );
+}
 
 function respond(body: unknown, status: number) {
   vi.stubGlobal(
@@ -18,7 +27,7 @@ function respond(body: unknown, status: number) {
 
 async function upload(name = "resume.pdf") {
   const user = userEvent.setup({ applyAccept: false });
-  render(<App />);
+  show();
   await user.upload(screen.getByLabelText("Resume file"), new File(["x"], name));
   return user;
 }
@@ -28,6 +37,7 @@ const analyzeButton = () => screen.getByRole("button", { name: "Analyze resume" 
 test("shows the report after a successful upload", async () => {
   respond(
     {
+      id: "one",
       file_name: "resume.pdf",
       job_title: "Backend Developer",
       score_type: "job_match",
@@ -117,4 +127,59 @@ test("waits for a longer job description before analyzing", async () => {
 
   expect(analyzeButton()).toBeDisabled();
   expect(screen.getByText(/more characters/)).toBeInTheDocument();
+});
+
+const SUMMARY = {
+  id: "one",
+  created_at: "2026-01-02T10:00:00Z",
+  file_name: "resume.pdf",
+  job_title: "Backend Developer",
+  score_type: "job_match",
+  overall_score: 72,
+};
+
+test("deletes a saved report only after a second press", async () => {
+  const fetch = vi.fn((_: string, init?: RequestInit) =>
+    Promise.resolve(
+      init?.method === "DELETE"
+        ? new Response(null, { status: 204 })
+        : new Response(JSON.stringify([SUMMARY]), { status: 200 }),
+    ),
+  );
+  vi.stubGlobal("fetch", fetch);
+  const user = userEvent.setup();
+  show("/reports");
+
+  await user.click(await screen.findByRole("button", { name: "Delete Backend Developer" }));
+  expect(fetch).toHaveBeenCalledTimes(1);
+  await user.click(screen.getByRole("button", { name: "Confirm delete" }));
+
+  expect(await screen.findByText(/Nothing yet/)).toBeInTheDocument();
+});
+
+test("sends the same owner token with every request", async () => {
+  const fetch = vi.fn<(url: string, init?: RequestInit) => Promise<Response>>(() =>
+    Promise.resolve(new Response("[]", { status: 200 })),
+  );
+  vi.stubGlobal("fetch", fetch);
+
+  show("/reports");
+  await screen.findByText(/Nothing yet/);
+  cleanup();
+  show("/reports");
+  await screen.findByText(/Nothing yet/);
+
+  const tokens = fetch.mock.calls.map(([, init]) =>
+    new Headers(init?.headers).get("X-Owner-Token"),
+  );
+  expect(tokens[0]).toMatch(/^[A-Za-z0-9_-]{43}$/);
+  expect(tokens[1]).toBe(tokens[0]);
+});
+
+test("says when a report no longer exists", async () => {
+  respond({ error: { code: "NOT_FOUND", message: "This report does not exist." } }, 404);
+
+  show("/reports/gone");
+
+  expect(await screen.findByRole("alert")).toHaveTextContent("This report does not exist.");
 });

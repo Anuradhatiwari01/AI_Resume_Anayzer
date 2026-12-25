@@ -26,6 +26,14 @@ cd backend; python -m venv .venv; .venv\Scripts\activate; pip install -r require
 cd frontend; npm ci
 ```
 
+Create the database tables, from `backend/` with the virtual environment active:
+
+```powershell
+alembic upgrade head
+```
+
+Run it again after pulling new migrations.
+
 The database uses port 5434, so it does not clash with other local Postgres containers.
 
 Never put a real key in `.env.example`: that file is committed.
@@ -70,11 +78,7 @@ Backend:
 ruff check .; ruff format --check .; pytest
 ```
 
-The database test is skipped unless `TEST_DATABASE_URL` is set:
-
-```powershell
-$env:TEST_DATABASE_URL="postgresql://resume:resume@localhost:5434/resume"
-```
+Tests need the local database (`docker compose up -d db`). Set `TEST_DATABASE_URL` to use another one.
 
 Frontend:
 

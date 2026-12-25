@@ -1,4 +1,5 @@
 import logging
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -7,14 +8,28 @@ from app.api import analyses, health
 from app.api.errors import add_error_handling
 from app.api.limits import add_body_limit
 from app.config import Settings
+from app.db import make_engine
+from app.db.cleanup import Cleanup
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or Settings()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
 
-    app = FastAPI(title="ResumeLens API")
+    engine = make_engine(settings.database_url) if settings.database_url else None
+
+    @asynccontextmanager
+    async def lifespan(app: FastAPI):
+        if app.state.cleanup:
+            app.state.cleanup.run_if_due()
+        yield
+        if engine:
+            engine.dispose()
+
+    app = FastAPI(title="ResumeLens API", lifespan=lifespan)
     app.state.settings = settings
+    app.state.engine = engine
+    app.state.cleanup = Cleanup(engine) if engine else None
     add_body_limit(app)
     add_error_handling(app)
     app.add_middleware(

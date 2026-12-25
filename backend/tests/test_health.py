@@ -1,5 +1,3 @@
-import os
-
 import pytest
 from fastapi.testclient import TestClient
 
@@ -25,11 +23,8 @@ def test_health_reports_unreachable_database():
     assert "secret" not in response.text
 
 
-@pytest.mark.skipif(not os.getenv("TEST_DATABASE_URL"), reason="TEST_DATABASE_URL is not set")
-def test_health_with_database():
-    response = client(os.environ["TEST_DATABASE_URL"]).get("/api/v1/health")
-
-    assert response.json()["database"] == "ok"
+def test_health_with_database(database_url):
+    assert client(database_url).get("/api/v1/health").json()["database"] == "ok"
 
 
 @pytest.mark.parametrize(
