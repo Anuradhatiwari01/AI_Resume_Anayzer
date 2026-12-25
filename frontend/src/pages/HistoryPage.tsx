@@ -1,39 +1,63 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 
-import { deleteReport, errorText, listReports, type ReportSummary } from "../api/client";
+import { canRetry, deleteReport, errorText, listReports, type ReportSummary } from "../api/client";
+import { ErrorMessage, Loading } from "../components/states";
+import { useTitle } from "../components/useTitle";
 import HistoryList from "../features/history/HistoryList";
 
+type Problem = { message: string; retry: boolean };
+
 export default function HistoryPage() {
+  useTitle("History");
   const [items, setItems] = useState<ReportSummary[] | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [problem, setProblem] = useState<Problem | null>(null);
+  const [attempt, setAttempt] = useState(0);
+  const [deleted, setDeleted] = useState(false);
+  const heading = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
-    listReports().then(setItems, (problem) => setError(errorText(problem)));
-  }, []);
+    listReports().then(setItems, (error) =>
+      setProblem({ message: errorText(error), retry: canRetry(error) }),
+    );
+  }, [attempt]);
+
+  function reload() {
+    setProblem(null);
+    setAttempt(attempt + 1);
+  }
 
   async function remove(id: string) {
-    setError(null);
+    setProblem(null);
+    setDeleted(false);
     try {
       await deleteReport(id);
       setItems((current) => current?.filter((item) => item.id !== id) ?? null);
-    } catch (problem) {
-      setError(errorText(problem));
+      setDeleted(true);
+      // The pressed button is gone, so focus needs a new place.
+      heading.current?.focus();
+    } catch (error) {
+      setProblem({ message: errorText(error), retry: false });
     }
   }
 
   return (
     <section className="mx-auto max-w-2xl">
-      <h1 className="mb-2 text-center text-3xl font-bold">Your reports</h1>
-      <p className="mb-8 text-center text-sm text-zinc-500">
+      <h1 ref={heading} tabIndex={-1} className="mb-2 text-center text-3xl font-bold">
+        Your reports
+      </h1>
+      <p className="mb-8 text-center text-sm text-zinc-400">
         Saved for this browser only, for 30 days.
       </p>
-      {error && (
-        <p role="alert" className="mb-4 text-center text-red-400">
-          {error}
-        </p>
+      <p role="status" className="sr-only">
+        {deleted ? "Report deleted." : ""}
+      </p>
+      {problem && (
+        <div className="mb-4">
+          <ErrorMessage message={problem.message} onRetry={problem.retry ? reload : undefined} />
+        </div>
       )}
-      {items === null && !error && <p className="text-center text-zinc-400">Loading...</p>}
+      {items === null && !problem && <Loading text="Loading..." />}
       {items?.length === 0 && (
         <p className="text-center text-zinc-400">
           Nothing yet.{" "}

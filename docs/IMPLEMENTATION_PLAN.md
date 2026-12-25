@@ -11,7 +11,7 @@ One branch and one pull request per phase. A phase starts only when the one befo
 | 4 | Saving and history | 3 | Done |
 | 5 | Semantic matching | 3, spike A | Done |
 | 6 | LLM enrichment | 3, 4, spike B | Done |
-| 7 | Frontend completion | 4 to 6 | Not started |
+| 7 | Frontend completion | 4 to 6 | Done |
 | 8 | Hardening and deployment | 7 | Not started |
 
 ## Phase 0: Foundations and risk checks

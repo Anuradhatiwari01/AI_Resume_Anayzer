@@ -1,7 +1,5 @@
 # Testing strategy
 
-Phase 0 added health and page tests. The rest is the plan.
-
 ## Levels
 
 | Level | Tool | Covers |
@@ -10,7 +8,7 @@ Phase 0 added health and page tests. The rest is the plan.
 | API | pytest, FastAPI test client | Status codes, error format, ownership, limits |
 | Database | pytest with Postgres in Docker | Migrations, constraints, caching, expiry |
 | Frontend | Vitest, Testing Library | Upload form, report states, errors |
-| End to end | Playwright | Upload → report → refresh → delete |
+| End to end | Playwright | Upload → report → refresh → delete, at desktop and phone width, with accessibility (axe) and no sideways scrolling |
 | Quality | pytest over fixture pairs | Ranking and semantic cut-offs |
 
 ## Rules
@@ -34,4 +32,4 @@ At least 10 resume and job pairs, each labelled strong, medium or weak by hand b
 
 ## CI
 
-On each pull request: ruff, pytest with Postgres, ESLint, type check, Vitest, build. Playwright runs from Phase 7.
+On each pull request: ruff, pytest with Postgres, ESLint, type check, Vitest, build. Playwright runs as its own job, with the model switched off.

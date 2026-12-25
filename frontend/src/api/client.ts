@@ -12,10 +12,36 @@ const BASE_URL = import.meta.env.VITE_API_URL ?? "";
 // A sleeping free server needs about a minute to wake up.
 const TIMEOUT_MS = 90_000;
 
-export class ApiError extends Error {}
+export class ApiError extends Error {
+  // No status means the server was not reached.
+  constructor(
+    message: string,
+    readonly status?: number,
+  ) {
+    super(message);
+  }
+}
 
 export function errorText(problem: unknown): string {
   return problem instanceof ApiError ? problem.message : "Something went wrong. Try again.";
+}
+
+/** False when asking again would only give the same answer. */
+export function canRetry(problem: unknown): boolean {
+  const status = problem instanceof ApiError ? problem.status : undefined;
+  return status === undefined || status === 429 || status >= 500;
+}
+
+export async function isServerUp(timeoutMs: number): Promise<boolean> {
+  try {
+    const response = await fetch(`${BASE_URL}/api/v1/health`, {
+      signal: AbortSignal.timeout(timeoutMs),
+    });
+    const body = (await response.json()) as components["schemas"]["Health"];
+    return response.ok && body.status === "ok";
+  } catch {
+    return false;
+  }
 }
 
 async function request(path: string, init: RequestInit = {}): Promise<Response> {
@@ -32,7 +58,10 @@ async function request(path: string, init: RequestInit = {}): Promise<Response> 
   if (response.ok) return response;
 
   const body = (await response.json().catch(() => null)) as ErrorResponse | null;
-  throw new ApiError(body?.error?.message ?? "The server could not handle the request. Try again.");
+  throw new ApiError(
+    body?.error?.message ?? "The server could not handle the request. Try again.",
+    response.status,
+  );
 }
 
 export async function analyzeResume(file: File, job: Job): Promise<Report> {

@@ -1,38 +1,47 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 
-import { errorText, getReport, type Report } from "../api/client";
+import { canRetry, errorText, getReport, type Report } from "../api/client";
+import { ErrorMessage, Loading } from "../components/states";
+import { useTitle } from "../components/useTitle";
 import ReportView from "../features/report/ReportView";
 
+type Loaded = { key: string; report?: Report; error?: string; retry?: boolean };
+
 export default function ReportPage() {
+  useTitle("Report");
   const { id = "" } = useParams();
   const navigate = useNavigate();
   // A report just made is passed along; after a refresh it is fetched again.
   const passed = useLocation().state as Report | null;
-  const [loaded, setLoaded] = useState<{ id: string; report?: Report; error?: string }>({ id });
-  const report = passed?.id === id ? passed : loaded.id === id ? loaded.report : undefined;
-  const error = loaded.id === id ? loaded.error : undefined;
+  const [attempt, setAttempt] = useState(0);
+  const [loaded, setLoaded] = useState<Loaded>({ key: "" });
+  const key = `${id}:${attempt}`;
+  const current = loaded.key === key ? loaded : null;
+  const report = passed?.id === id ? passed : current?.report;
 
   useEffect(() => {
     if (passed?.id === id) return;
-    let current = true;
+    let wanted = true;
     getReport(id).then(
-      (found) => current && setLoaded({ id, report: found }),
-      (problem) => current && setLoaded({ id, error: errorText(problem) }),
+      (found) => wanted && setLoaded({ key, report: found }),
+      (problem) =>
+        wanted && setLoaded({ key, error: errorText(problem), retry: canRetry(problem) }),
     );
     return () => {
-      current = false;
+      wanted = false;
     };
-  }, [id, passed]);
+  }, [id, key, passed]);
 
   if (report) return <ReportView report={report} onReset={() => navigate("/")} />;
-  if (!error) return <p className="text-center text-zinc-400">Loading report...</p>;
+  if (!current?.error) return <Loading text="Loading report..." />;
   return (
     <div className="space-y-4 text-center">
-      <p role="alert" className="text-red-400">
-        {error}
-      </p>
-      <Link to="/" className="text-violet-300 underline">
+      <ErrorMessage
+        message={current.error}
+        onRetry={current.retry ? () => setAttempt(attempt + 1) : undefined}
+      />
+      <Link to="/" className="inline-block text-violet-300 underline">
         Check a resume
       </Link>
     </div>

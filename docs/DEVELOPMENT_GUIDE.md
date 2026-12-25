@@ -94,6 +94,14 @@ Frontend:
 npm run lint; npm test; npm run build
 ```
 
+End to end, also from `frontend/`, with the database running and the backend virtual environment set up:
+
+```powershell
+npm run e2e
+```
+
+It starts its own backend (port 8765) and frontend (port 5176) with AI off. On Windows it uses the installed Edge. On other systems run `npx playwright install chromium` once.
+
 ## Settings (`backend/.env`, never committed)
 
 | Name | Purpose |
@@ -104,7 +112,7 @@ npm run lint; npm test; npm run build
 | `LLM_ENABLED` | `false` switches the AI part off (default `true`) |
 | `LLM_DAILY_LIMIT` | Requests to Groq a day (default 90) |
 
-Phase 8 adds the frontend's `VITE_API_URL`.
+Phase 8 adds the frontend's `VITE_API_URL`. `API_URL` changes where the local Vite servers forward `/api`.
 
 ## Risk tests (Phase 0)
 

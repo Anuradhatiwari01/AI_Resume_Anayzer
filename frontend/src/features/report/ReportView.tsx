@@ -19,11 +19,14 @@ function Breakdown({ parts }: { parts: Report["components"] }) {
         <div key={part.key}>
           <div className="flex justify-between gap-4">
             <span>
-              {part.label} <span className="text-sm text-zinc-500">{part.weight}% of score</span>
+              {part.label} <span className="text-sm text-zinc-400">{part.weight}% of score</span>
             </span>
-            <span className="font-semibold">{part.score}</span>
+            <span className="font-semibold">
+              {part.score}
+              <span className="sr-only"> out of 100</span>
+            </span>
           </div>
-          <div className="mt-2 h-2 rounded-full bg-zinc-800">
+          <div aria-hidden className="mt-2 h-2 rounded-full bg-zinc-800">
             <div className="h-2 rounded-full bg-violet-500" style={{ width: `${part.score}%` }} />
           </div>
           <p className="mt-2 text-sm text-zinc-400">{part.explanation}</p>
@@ -64,10 +67,10 @@ function MissingSkills({ missing }: { missing: Report["skills"]["missing"] }) {
 }
 
 function Recommendations({ items }: { items: Report["recommendations"] }) {
-  if (items.length === 0) return null;
   return (
     <div className={CARD}>
       <h2 className="font-semibold">What to change</h2>
+      {items.length === 0 && <p className="mt-3 text-zinc-400">No changes to suggest.</p>}
       <ul className="mt-3 space-y-4">
         {items.map((item) => (
           <li key={item.id}>
@@ -78,7 +81,7 @@ function Recommendations({ items }: { items: Report["recommendations"] }) {
               {item.message}
             </p>
             {item.reason !== item.message && (
-              <p className="mt-1 text-sm text-zinc-500">{item.reason}</p>
+              <p className="mt-1 text-sm text-zinc-400">{item.reason}</p>
             )}
           </li>
         ))}
@@ -92,7 +95,7 @@ export default function ReportView({ report, onReset }: { report: Report; onRese
   const isJobMatch = report.score_type === "job_match";
 
   return (
-    <section className="mx-auto max-w-2xl space-y-6">
+    <section className="mx-auto max-w-2xl space-y-6 break-words">
       <div className="text-center">
         <p className="truncate text-zinc-400">
           {[report.job_title, report.file_name].filter(Boolean).join(" · ")}
@@ -100,7 +103,7 @@ export default function ReportView({ report, onReset }: { report: Report; onRese
         <h1 className="mt-2 text-3xl font-bold">{isJobMatch ? "Job match" : "Resume quality"}</h1>
         <p className="mt-6 text-6xl font-bold text-violet-400">
           {report.overall_score}
-          <span className="text-2xl text-zinc-500"> / 100</span>
+          <span className="text-2xl text-zinc-400"> / 100</span>
         </p>
       </div>
 
@@ -113,7 +116,10 @@ export default function ReportView({ report, onReset }: { report: Report; onRese
       {report.components.length > 1 && <Breakdown parts={report.components} />}
       <MissingSkills missing={report.skills.missing} />
       <Recommendations items={report.recommendations} />
-      <AiNotes ai={report.ai} />
+      <AiNotes
+        ai={report.ai}
+        hasAdvice={report.recommendations.some((item) => item.source === "ai")}
+      />
 
       {passed.length > 0 && (
         <div className={CARD}>
@@ -134,7 +140,7 @@ export default function ReportView({ report, onReset }: { report: Report; onRese
       <button
         type="button"
         onClick={onReset}
-        className="w-full cursor-pointer rounded-2xl border border-zinc-700 py-3 font-semibold hover:border-violet-500"
+        className="w-full cursor-pointer rounded-2xl border border-zinc-500 py-3 font-semibold hover:border-violet-400"
       >
         Check another resume
       </button>

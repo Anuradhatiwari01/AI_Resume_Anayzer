@@ -2,9 +2,12 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import { analyzeResume, errorText, type Job } from "../api/client";
+import { useTitle } from "../components/useTitle";
+import { Facts, Intro } from "../features/landing/Landing";
 import UploadPanel from "../features/upload/UploadPanel";
 
 export default function UploadPage() {
+  useTitle();
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -21,5 +24,16 @@ export default function UploadPage() {
     }
   }
 
-  return <UploadPanel loading={loading} error={error} onAnalyze={analyze} />;
+  return (
+    <>
+      <Intro />
+      <UploadPanel
+        loading={loading}
+        error={error}
+        onAnalyze={analyze}
+        onFileChange={() => setError(null)}
+      />
+      <Facts />
+    </>
+  );
 }

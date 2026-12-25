@@ -1,17 +1,27 @@
 import type { Report } from "../../api/client";
 
-export default function AiNotes({ ai }: { ai: Report["ai"] }) {
-  if (ai.status !== "ok") {
+const WHY_EMPTY = {
+  off: "This report has no AI advice.",
+  unavailable:
+    "AI advice was not available this time. Your score is not affected. To try again later, upload the same file with the same job details.",
+  ok: "AI had nothing to add to this report.",
+};
+
+type Props = { ai: Report["ai"]; hasAdvice: boolean };
+
+export default function AiNotes({ ai, hasAdvice }: Props) {
+  const { summary, resume_skills: skills, job_skills: asked, shown_skills: shown } = ai;
+  const empty = !summary && !skills.length && !asked.length && !shown.length;
+
+  // AI suggestions are listed under "What to change", so they count as something added.
+  if (ai.status === "ok" && empty && hasAdvice) return null;
+  if (ai.status !== "ok" || empty) {
     return (
-      <p className="text-center text-sm text-zinc-500">
-        {ai.status === "unavailable"
-          ? "AI advice was not available. Upload the same file again later to get it."
-          : "This report has no AI advice."}
+      <p className="rounded-2xl border border-dashed border-zinc-700 p-4 text-center text-sm text-zinc-400">
+        {WHY_EMPTY[ai.status]}
       </p>
     );
   }
-  const { summary, resume_skills: skills, job_skills: asked, shown_skills: shown } = ai;
-  if (!summary && !skills.length && !asked.length && !shown.length) return null;
 
   return (
     <div className="space-y-4 rounded-2xl border border-zinc-800 p-4 break-words">
@@ -36,7 +46,7 @@ export default function AiNotes({ ai }: { ai: Report["ai"] }) {
             {asked.map((skill) => (
               <li key={skill.name}>
                 {skill.name}
-                <span className="text-zinc-500">
+                <span className="text-zinc-400">
                   {skill.in_resume ? " · in your resume" : " · not found"}
                 </span>
               </li>
@@ -50,7 +60,7 @@ export default function AiNotes({ ai }: { ai: Report["ai"] }) {
           <p className="mt-1 text-sm">{skills.join(", ")}</p>
         </div>
       )}
-      <p className="text-xs text-zinc-500">AI can be wrong. It does not change your score.</p>
+      <p className="text-xs text-zinc-400">AI can be wrong. It does not change your score.</p>
     </div>
   );
 }
