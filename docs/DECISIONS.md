@@ -19,25 +19,28 @@
 | 13 | Dark theme only in version 1 | No light mode | Accepted |
 | 14 | Same repository; port the useful UI pieces from `main` | Old history stays | Accepted |
 | 15 | TypeScript 6.0, not 7 | `typescript-eslint` does not support 7 yet | Accepted |
+| 16 | Keep semantic matching, but embed at most 30 lines per analysis | Very long resumes are only partly compared by meaning | Proposed |
 
-## Spike A: embedding model (partly measured)
+## Spike A: embedding model (passed, with a limit)
 
-`bge-small-en-v1.5` with fastembed, one thread, on the development laptop (Windows), 2026-12-25:
+`bge-small-en-v1.5` with fastembed, one thread, 2026-12-25. Docker was limited to 512 MB and 0.1 CPU.
 
-| Measure | Result |
-|---|---|
-| Peak memory, with server libraries imported | 258 to 275 MB |
-| Load time after download | 0.6 s |
-| Embedding 60 lines | 2.5 to 5.0 s |
-| Similarity: paraphrase / related / unrelated | 0.79 / 0.50 / 0.41 (one pair each) |
+| Measure | Docker limits | Laptop, no limits |
+|---|---|---|
+| Peak memory, with server libraries imported | 305 MB | 258 to 275 MB |
+| Load time after download | 5.6 s | 0.6 s |
+| Embedding 60 lines | 20.7 s | 2.5 to 5.0 s |
 
-**Not yet measured:** the same under 512 MB and 0.1 CPU in Docker. Scaling the laptop time to 0.1 CPU suggests 25 to 50 s, over the 30 s target. That is an estimate, not a result. If Docker confirms it, the options are: embed fewer lines, or ship without semantic matching.
+Similarity: paraphrase 0.79, related 0.50, unrelated 0.41 (one pair each, so only a first sign).
 
-## Spike B: Groq call (not run)
+Memory fits. 60 lines is too slow to leave room for parsing and the LLM within 30 s, so decision 16 caps it at 30 lines (about 10 s, estimated). Render's processor may differ, so measure again after deployment.
 
-The script is `backend/spikes/llm.py`. It needs a Groq key.
+## Spike B: Groq call (passed)
+
+One call with a made-up resume and job: 2.0 s, 362 tokens in, 280 out. Response headers gave limits of 100 requests and 8,000 tokens.
+
+Two things to fix in the Phase 6 prompt: it listed "2+ years experience" as a skill, and it suggested adding skills the person may not have. Advice must never tell someone to claim a skill they lack.
 
 ## Open
 
-- Result of spike A in Docker, and of spike B.
 - Does Groq's retention and training policy suit public use? (read before Phase 8)

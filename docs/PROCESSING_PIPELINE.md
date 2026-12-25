@@ -32,6 +32,12 @@ job description -> job facts ---------------------------------+
 - **Settings:** temperature 0, 20 s timeout, one retry.
 - **Never:** it does not output a score.
 
+## Limits from the Phase 0 tests
+
+- At most 30 lines (job requirements and resume bullets together) are embedded per analysis.
+- Suggestions never tell the user to claim a skill or experience the resume does not show.
+- Years of experience are a number, not a skill.
+
 ## Scoring (version 1)
 
 | Part | Weight | Measure |

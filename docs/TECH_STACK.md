@@ -35,6 +35,6 @@ Checked by web search on 2026-12-25. Confirm in each dashboard before deploying.
 
 Groq's [data page](https://console.groq.com/docs/your-data) is unclear on default retention and does not mention training. Turn on Zero Data Retention in Groq's Data Controls and read its terms before going public.
 
-## Biggest risk
+## Speed risk
 
-The embedding model may be too slow or too large on 0.1 CPU and 512 MB. Phase 0 measures this first. If it fails, version 1 ships with exact and alias matching only, and semantic matching waits.
+Tested in Phase 0: the model fits in 512 MB but is slow on 0.1 CPU. See spike A in [Decisions](DECISIONS.md).

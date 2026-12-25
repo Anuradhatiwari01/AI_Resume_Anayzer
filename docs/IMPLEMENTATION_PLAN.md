@@ -26,7 +26,7 @@ One branch and one pull request per phase. A phase starts only when the one befo
 
 **Done:** CI passes; both spike results are written in [Decisions](DECISIONS.md).
 
-**Left:** run the database locally; spike A in Docker; spike B; first CI run (needs a push).
+**Left:** first CI run (needs a pull request). Both spikes passed and the local database works.
 
 ## Phase 1: End-to-end skeleton
 
