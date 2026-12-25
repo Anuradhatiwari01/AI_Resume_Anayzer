@@ -49,6 +49,10 @@ export interface components {
              * Format: binary
              */
             file: string;
+            /** Job Description */
+            job_description?: string | null;
+            /** Job Title */
+            job_title?: string | null;
         };
         /** Check */
         Check: {
@@ -58,6 +62,24 @@ export interface components {
             passed: boolean;
             /** Message */
             message: string;
+        };
+        /**
+         * Component
+         * @description One named part of the score. The weight is its share of the total, in percent.
+         */
+        Component: {
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** Score */
+            score: number;
+            /** Weight */
+            weight: number;
+            /** Explanation */
+            explanation: string;
+            /** Evidence */
+            evidence: string[];
         };
         /** ErrorDetail */
         ErrorDetail: {
@@ -88,6 +110,52 @@ export interface components {
              */
             database: "ok" | "unavailable" | "not_configured";
         };
+        /** MatchedSkill */
+        MatchedSkill: {
+            /** Name */
+            name: string;
+            /**
+             * Importance
+             * @enum {string}
+             */
+            importance: "required" | "preferred";
+            /**
+             * Match Type
+             * @enum {string}
+             */
+            match_type: "exact" | "alias" | "implied";
+            /** Evidence */
+            evidence: string;
+        };
+        /** MissingSkill */
+        MissingSkill: {
+            /** Name */
+            name: string;
+            /**
+             * Importance
+             * @enum {string}
+             */
+            importance: "required" | "preferred";
+        };
+        /** Recommendation */
+        Recommendation: {
+            /** Id */
+            id: string;
+            /**
+             * Priority
+             * @enum {string}
+             */
+            priority: "high" | "medium" | "low";
+            /** Message */
+            message: string;
+            /** Reason */
+            reason: string;
+            /**
+             * Source
+             * @constant
+             */
+            source: "rule";
+        };
         /** Report */
         Report: {
             /**
@@ -102,17 +170,26 @@ export interface components {
             created_at: string;
             /** File Name */
             file_name: string;
+            /** Job Title */
+            job_title: string | null;
             /**
              * Score Type
-             * @constant
+             * @enum {string}
              */
-            score_type: "resume_quality";
+            score_type: "resume_quality" | "job_match";
             /** Scoring Version */
             scoring_version: string;
             /** Overall Score */
             overall_score: number;
+            /** Components */
+            components: components["schemas"]["Component"][];
+            skills: components["schemas"]["Skills"];
             /** Checks */
             checks: components["schemas"]["Check"][];
+            /** Recommendations */
+            recommendations: components["schemas"]["Recommendation"][];
+            /** Warnings */
+            warnings: string[];
             resume: components["schemas"]["ResumeFacts"];
         };
         /**
@@ -126,6 +203,13 @@ export interface components {
             experience_years: number | null;
             /** Degrees */
             degrees: string[];
+        };
+        /** Skills */
+        Skills: {
+            /** Matched */
+            matched: components["schemas"]["MatchedSkill"][];
+            /** Missing */
+            missing: components["schemas"]["MissingSkill"][];
         };
     };
     responses: never;

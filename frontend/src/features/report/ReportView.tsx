@@ -1,72 +1,138 @@
-import { CircleCheck, CircleX } from "lucide-react";
+import { CircleCheck } from "lucide-react";
 
 import type { Report } from "../../api/client";
+import ResumeFacts from "./ResumeFacts";
 
-function ResumeFacts({ facts }: { facts: Report["resume"] }) {
-  const years = facts.experience_years;
-  const rows = [
-    ["Experience", years === null ? "Not found" : `${years} ${years === 1 ? "year" : "years"}`],
-    ["Education", facts.degrees.join(", ") || "Not found"],
-  ];
+const CARD = "rounded-2xl border border-zinc-800 p-4";
+const PRIORITY_COLOUR = {
+  high: "text-amber-400",
+  medium: "text-violet-300",
+  low: "text-zinc-400",
+};
 
+function Breakdown({ parts }: { parts: Report["components"] }) {
   return (
-    <div className="mt-8 rounded-2xl border border-zinc-800 p-4">
-      <h2 className="font-semibold">Read from your resume</h2>
-      <dl className="mt-3 space-y-1">
-        {rows.map(([label, value]) => (
-          <div key={label} className="flex justify-between gap-4">
-            <dt className="text-zinc-400">{label}</dt>
-            <dd className="text-right">{value}</dd>
+    <div className={`${CARD} space-y-5`}>
+      <h2 className="font-semibold">How the score is made</h2>
+      {parts.map((part) => (
+        <div key={part.key}>
+          <div className="flex justify-between gap-4">
+            <span>
+              {part.label} <span className="text-sm text-zinc-500">{part.weight}% of score</span>
+            </span>
+            <span className="font-semibold">{part.score}</span>
           </div>
-        ))}
-      </dl>
-      <ul aria-label="Skills" className="mt-3 flex flex-wrap gap-2">
-        {facts.skills.map((skill) => (
+          <div className="mt-2 h-2 rounded-full bg-zinc-800">
+            <div className="h-2 rounded-full bg-violet-500" style={{ width: `${part.score}%` }} />
+          </div>
+          <p className="mt-2 text-sm text-zinc-400">{part.explanation}</p>
+          {part.evidence.length > 0 && (
+            <details className="mt-1 text-sm">
+              <summary className="cursor-pointer text-violet-300">Show proof</summary>
+              <ul className="mt-2 space-y-1 break-words text-zinc-400">
+                {part.evidence.map((line) => (
+                  <li key={line}>{line}</li>
+                ))}
+              </ul>
+            </details>
+          )}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function MissingSkills({ missing }: { missing: Report["skills"]["missing"] }) {
+  if (missing.length === 0) return null;
+  return (
+    <div className={CARD}>
+      <h2 className="font-semibold">Missing skills</h2>
+      <ul aria-label="Missing skills" className="mt-3 flex flex-wrap gap-2">
+        {missing.map((skill) => (
           <li
-            key={skill}
-            className="rounded-full bg-violet-500/10 px-3 py-1 text-sm text-violet-300"
+            key={skill.name}
+            className="rounded-full bg-amber-500/10 px-3 py-1 text-sm text-amber-300"
           >
-            {skill}
+            {skill.name}
+            {skill.importance === "preferred" && " (preferred)"}
           </li>
         ))}
-        {facts.skills.length === 0 && <li className="text-zinc-400">No known skills found</li>}
+      </ul>
+    </div>
+  );
+}
+
+function Recommendations({ items }: { items: Report["recommendations"] }) {
+  if (items.length === 0) return null;
+  return (
+    <div className={CARD}>
+      <h2 className="font-semibold">What to change</h2>
+      <ul className="mt-3 space-y-4">
+        {items.map((item) => (
+          <li key={item.id}>
+            <p>
+              <span className={`mr-2 text-xs uppercase ${PRIORITY_COLOUR[item.priority]}`}>
+                {item.priority}
+              </span>
+              {item.message}
+            </p>
+            {item.reason !== item.message && (
+              <p className="mt-1 text-sm text-zinc-500">{item.reason}</p>
+            )}
+          </li>
+        ))}
       </ul>
     </div>
   );
 }
 
 export default function ReportView({ report, onReset }: { report: Report; onReset: () => void }) {
-  // Problems first.
-  const checks = [...report.checks].sort((a, b) => Number(a.passed) - Number(b.passed));
+  const passed = report.checks.filter((check) => check.passed);
+  const isJobMatch = report.score_type === "job_match";
 
   return (
-    <section className="mx-auto max-w-2xl">
-      <p className="truncate text-center text-zinc-400">{report.file_name}</p>
-      <h1 className="mt-2 text-center text-3xl font-bold">Resume quality</h1>
-      <p className="mt-6 text-center text-6xl font-bold text-violet-400">
-        {report.overall_score}
-        <span className="text-2xl text-zinc-500"> / 100</span>
-      </p>
+    <section className="mx-auto max-w-2xl space-y-6">
+      <div className="text-center">
+        <p className="truncate text-zinc-400">
+          {[report.job_title, report.file_name].filter(Boolean).join(" · ")}
+        </p>
+        <h1 className="mt-2 text-3xl font-bold">{isJobMatch ? "Job match" : "Resume quality"}</h1>
+        <p className="mt-6 text-6xl font-bold text-violet-400">
+          {report.overall_score}
+          <span className="text-2xl text-zinc-500"> / 100</span>
+        </p>
+      </div>
+
+      {report.warnings.map((warning) => (
+        <p key={warning} role="status" className="text-center text-amber-400">
+          {warning}
+        </p>
+      ))}
+
+      {report.components.length > 1 && <Breakdown parts={report.components} />}
+      <MissingSkills missing={report.skills.missing} />
+      <Recommendations items={report.recommendations} />
+
+      {passed.length > 0 && (
+        <div className={CARD}>
+          <h2 className="font-semibold">What already works</h2>
+          <ul className="mt-3 space-y-2">
+            {passed.map((check) => (
+              <li key={check.id} className="flex gap-3">
+                <CircleCheck aria-hidden className="shrink-0 text-emerald-400" />
+                <span>{check.message}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
 
       <ResumeFacts facts={report.resume} />
-
-      <ul className="mt-8 space-y-3">
-        {checks.map((check) => (
-          <li key={check.id} className="flex gap-3 rounded-2xl border border-zinc-800 p-4">
-            {check.passed ? (
-              <CircleCheck aria-label="Passed" className="shrink-0 text-emerald-400" />
-            ) : (
-              <CircleX aria-label="Failed" className="shrink-0 text-amber-400" />
-            )}
-            <span>{check.message}</span>
-          </li>
-        ))}
-      </ul>
 
       <button
         type="button"
         onClick={onReset}
-        className="mt-8 w-full cursor-pointer rounded-2xl border border-zinc-700 py-3 font-semibold hover:border-violet-500"
+        className="w-full cursor-pointer rounded-2xl border border-zinc-700 py-3 font-semibold hover:border-violet-500"
       >
         Check another resume
       </button>

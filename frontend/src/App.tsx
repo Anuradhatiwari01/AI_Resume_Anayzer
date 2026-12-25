@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import { analyzeResume, ApiError, type Report } from "./api/client";
+import { analyzeResume, ApiError, type Job, type Report } from "./api/client";
 import ReportView from "./features/report/ReportView";
 import UploadPanel from "./features/upload/UploadPanel";
 
@@ -9,11 +9,11 @@ export default function App() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  async function analyze(file: File) {
+  async function analyze(file: File, job: Job) {
     setLoading(true);
     setError(null);
     try {
-      setReport(await analyzeResume(file));
+      setReport(await analyzeResume(file, job));
     } catch (problem) {
       setError(problem instanceof ApiError ? problem.message : "Something went wrong. Try again.");
     } finally {

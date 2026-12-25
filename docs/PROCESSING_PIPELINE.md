@@ -19,7 +19,7 @@ job description -> job facts ---------------------------------+
 | 5 | Resume facts | Contact by pattern; skills from dictionary; date ranges to total years, overlaps merged; degrees | Missing values stay empty, never guessed |
 | 6 | Job facts | Split required and preferred; skills; minimum years | No job text: skip 6 and matching |
 | 7 | LLM | One call, see below | `ai.status = unavailable`, continue |
-| 8 | Match | Exact, then alias, then meaning for what is left | Semantic off: keep exact and alias |
+| 8 | Match | Exact, alias or implied (PostgreSQL proves SQL), then meaning for what is left | Semantic off: keep exact and alias |
 | 9 | Score | Weighted parts, see below | |
 | 10 | Recommend | Rules from failed checks and missing skills, plus LLM suggestions marked as AI | |
 | 11 | Save | Report only; file and text are discarded | `INTERNAL` |

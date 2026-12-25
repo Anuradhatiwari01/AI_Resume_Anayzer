@@ -6,9 +6,13 @@ from app.extraction.education import find_degrees
 from app.extraction.experience import experience_years
 from app.extraction.sections import split_sections
 from app.extraction.skills import find_skills
-from app.parsing import extract_text
-from app.schemas import Report, ResumeFacts
-from app.scoring.quality import SCORING_VERSION, run_checks
+from app.jobs import JobFacts, analyze_job
+from app.matching.skills import match_skills
+from app.parsing import clean_text, extract_text
+from app.schemas import MatchedSkill, MissingSkill, Report, ResumeFacts, Skills
+from app.scoring.quality import run_checks
+from app.scoring.recommendations import recommend
+from app.scoring.score import SCORING_VERSION, job_parts, overall, quality_part
 
 
 def read_resume(text: str, sections: dict[str, str], today: date) -> ResumeFacts:
@@ -19,18 +23,61 @@ def read_resume(text: str, sections: dict[str, str], today: date) -> ResumeFacts
     )
 
 
-def analyze(content: bytes, file_name: str) -> Report:
+def analyze(
+    content: bytes,
+    file_name: str,
+    job_description: str | None = None,
+    job_title: str | None = None,
+) -> Report:
     text = extract_text(content, file_name)
     sections = split_sections(text)
-    score, checks = run_checks(text, sections)
     now = datetime.now(UTC)
+    facts = read_resume(text, sections, now.date())
+    quality, checks = run_checks(text, sections)
+
+    job = analyze_job(clean_text(job_description)) if job_description else JobFacts()
+    required = match_skills(job.required, text, sections)
+    preferred = match_skills(job.preferred, text, sections)
+
+    parts = [quality_part(quality, sum(check.passed for check in checks), len(checks))]
+    warnings = []
+    # Years alone say too little to call the result a job match.
+    is_job_match = bool(job.required or job.preferred)
+    if is_job_match:
+        parts = job_parts(job, required, preferred, facts.experience_years) + parts
+    elif job_description:
+        warnings.append(
+            "No known skills were found in the job description, so only resume quality is scored."
+        )
+    score, components = overall(parts)
+
+    years_short = (
+        is_job_match and bool(job.min_years) and ((facts.experience_years or 0) < job.min_years)
+    )
+    importances = (("required", required), ("preferred", preferred))
     return Report(
         id=uuid.uuid4(),
         created_at=now,
         file_name=PurePath(file_name).name[-255:],
-        score_type="resume_quality",
+        job_title=job_title,
+        score_type="job_match" if is_job_match else "resume_quality",
         scoring_version=SCORING_VERSION,
         overall_score=score,
+        components=components,
+        skills=Skills(
+            matched=[
+                MatchedSkill(importance=importance, **vars(match))
+                for importance, (matched, _) in importances
+                for match in matched
+            ],
+            missing=[
+                MissingSkill(name=name, importance=importance)
+                for importance, (_, missing) in importances
+                for name in missing
+            ],
+        ),
         checks=checks,
-        resume=read_resume(text, sections, now.date()),
+        recommendations=recommend(required[1], preferred[1], checks, years_short),
+        warnings=warnings,
+        resume=facts,
     )
