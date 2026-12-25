@@ -1,6 +1,8 @@
 # API documentation
 
-Planned contract. Base path `/api/v1`. After Phase 1, FastAPI's `/openapi.json` is the exact source and the frontend types are generated from it.
+Base path `/api/v1`. The exact source is `frontend/openapi.json`, exported from FastAPI; the frontend types are generated from it.
+
+**Built so far (Phase 1):** `GET /health` and `POST /analyses` with only `file`. The report has `id`, `created_at`, `file_name`, `score_type` (`resume_quality`), `scoring_version`, `overall_score` and `checks`. Nothing is saved yet and no token is needed. The rest of this page is the target.
 
 All `analyses` requests need the header `X-Owner-Token` (32 random bytes, URL-safe).
 
@@ -70,7 +72,7 @@ List items contain `id`, `created_at`, `file_name`, `job_title`, `score_type` an
 |---|---|
 | 401 | `MISSING_OWNER_TOKEN` |
 | 404 | `NOT_FOUND` (also for another owner's report) |
-| 413 | `FILE_TOO_LARGE` |
+| 413 | `FILE_TOO_LARGE` (over 5 MB, 10 pages or 20 MB unpacked) |
 | 415 | `INVALID_FILE_TYPE` |
 | 422 | `VALIDATION_ERROR`, `UNREADABLE_FILE`, `NO_TEXT_FOUND` |
 | 429 | `RATE_LIMITED` (sends `Retry-After`) |

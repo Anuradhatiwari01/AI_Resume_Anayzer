@@ -2,7 +2,7 @@
 
 Upload a resume, add a job description, and get an explainable compatibility report: a score with its breakdown, the evidence behind it, missing skills and recommendations.
 
-> **Status: being rebuilt.** Phase 0 (foundations) is in progress. You cannot analyze a resume with this branch yet. The old prototype is still on `main`.
+> **Status: being rebuilt.** Today you can upload a PDF or DOCX and get a basic resume quality report. Job matching, saving and AI advice are not built yet. See the [plan](docs/IMPLEMENTATION_PLAN.md).
 
 ## Documents
 
