@@ -18,12 +18,21 @@ function show(path = "/") {
   );
 }
 
-function respond(body: unknown, status: number) {
-  vi.stubGlobal(
-    "fetch",
-    vi.fn(() => Promise.resolve(new Response(JSON.stringify(body), { status }))),
+type Fetch = (url: string, init?: RequestInit) => Promise<Response>;
+
+const json = (body: unknown, status = 200) =>
+  Promise.resolve(new Response(JSON.stringify(body), { status }));
+
+/** Answers the health check itself, so the returned spy counts only real requests. */
+function stubServer(answer: Fetch) {
+  const fetch = vi.fn<Fetch>(answer);
+  vi.stubGlobal("fetch", (url: string, init?: RequestInit) =>
+    url.endsWith("/health") ? json({ status: "ok" }) : fetch(url, init),
   );
+  return fetch;
 }
+
+const respond = (body: unknown, status: number) => stubServer(() => json(body, status));
 
 async function upload(name = "resume.pdf") {
   const user = userEvent.setup({ applyAccept: false });
@@ -108,7 +117,11 @@ test("shows the report after a successful upload", async () => {
   expect(screen.getByText("3 of 5 required skills found")).toBeInTheDocument();
   expect(screen.getByText("Relevant experience")).toBeInTheDocument();
   expect(screen.getByText("Build web services → Developed HTTP endpoints")).toBeInTheDocument();
-  expect(screen.getByRole("status")).toHaveTextContent("Matching by meaning was unavailable.");
+  expect(screen.getByText("Matching by meaning was unavailable.")).toHaveAttribute(
+    "role",
+    "status",
+  );
+  expect(screen.getByRole("main")).toHaveFocus();
   expect(screen.getByRole("list", { name: "Missing skills" })).toHaveTextContent("Docker");
   expect(screen.getByText("If you have used Docker, show where.")).toBeInTheDocument();
   expect(screen.getByText("Python")).toBeInTheDocument();
@@ -160,10 +173,7 @@ test("shows the server's message and allows another try", async () => {
 });
 
 test("does not stay on Analyzing when the server is unreachable", async () => {
-  vi.stubGlobal(
-    "fetch",
-    vi.fn(() => Promise.reject(new TypeError("Failed to fetch"))),
-  );
+  stubServer(() => Promise.reject(new TypeError("Failed to fetch")));
   const user = await upload();
 
   await user.click(analyzeButton());
@@ -198,14 +208,11 @@ const SUMMARY = {
 };
 
 test("deletes a saved report only after a second press", async () => {
-  const fetch = vi.fn((_: string, init?: RequestInit) =>
-    Promise.resolve(
-      init?.method === "DELETE"
-        ? new Response(null, { status: 204 })
-        : new Response(JSON.stringify([SUMMARY]), { status: 200 }),
-    ),
+  const fetch = stubServer((_, init) =>
+    init?.method === "DELETE"
+      ? Promise.resolve(new Response(null, { status: 204 }))
+      : json([SUMMARY]),
   );
-  vi.stubGlobal("fetch", fetch);
   const user = userEvent.setup();
   show("/reports");
 
@@ -214,13 +221,71 @@ test("deletes a saved report only after a second press", async () => {
   await user.click(screen.getByRole("button", { name: "Confirm delete" }));
 
   expect(await screen.findByText(/Nothing yet/)).toBeInTheDocument();
+  expect(screen.getByText("Report deleted.")).toBeInTheDocument();
+  expect(screen.getByRole("heading", { name: "Your reports" })).toHaveFocus();
+});
+
+test("cancels a delete with Escape and keeps focus on the button", async () => {
+  const fetch = respond([SUMMARY], 200);
+  const user = userEvent.setup();
+  show("/reports");
+
+  await user.click(await screen.findByRole("button", { name: "Delete Backend Developer" }));
+  await user.keyboard("{Escape}");
+
+  expect(screen.getByRole("button", { name: "Delete Backend Developer" })).toHaveFocus();
+  expect(fetch).toHaveBeenCalledTimes(1);
+});
+
+test("loads the history again after a server error", async () => {
+  const fetch = respond([SUMMARY], 200);
+  fetch.mockImplementationOnce(() => json({ error: { message: "Server trouble." } }, 500));
+  const user = userEvent.setup();
+  show("/reports");
+
+  expect(await screen.findByRole("alert")).toHaveTextContent("Server trouble.");
+  await user.click(screen.getByRole("button", { name: "Try again" }));
+
+  expect(await screen.findByText("Backend Developer")).toBeInTheDocument();
+  expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+});
+
+test("loads a report again after the server was unreachable", async () => {
+  const fetch = stubServer(() => Promise.reject(new TypeError("Failed to fetch")));
+  const user = userEvent.setup();
+  show("/reports/one");
+
+  await user.click(await screen.findByRole("button", { name: "Try again" }));
+
+  expect(await screen.findByRole("alert")).toHaveTextContent("Could not reach the server");
+  expect(fetch).toHaveBeenCalledTimes(2);
+});
+
+test("says what the app does and names the page", () => {
+  respond([], 200);
+  show();
+
+  expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("fits a job");
+  expect(screen.getByRole("button", { name: /Drop a file or click to choose/ })).toHaveAttribute(
+    "tabindex",
+    "0",
+  );
+  expect(document.title).toBe("ResumeLens AI");
+});
+
+test("forgets the last error when another file is chosen", async () => {
+  respond({ error: { message: "Almost no text was found." } }, 422);
+  const user = await upload();
+  await user.click(analyzeButton());
+  await screen.findByRole("alert");
+
+  await user.click(screen.getByRole("button", { name: "Remove file" }));
+
+  expect(screen.queryByRole("alert")).not.toBeInTheDocument();
 });
 
 test("sends the same owner token with every request", async () => {
-  const fetch = vi.fn<(url: string, init?: RequestInit) => Promise<Response>>(() =>
-    Promise.resolve(new Response("[]", { status: 200 })),
-  );
-  vi.stubGlobal("fetch", fetch);
+  const fetch = respond([], 200);
 
   show("/reports");
   await screen.findByText(/Nothing yet/);
@@ -241,4 +306,5 @@ test("says when a report no longer exists", async () => {
   show("/reports/gone");
 
   expect(await screen.findByRole("alert")).toHaveTextContent("This report does not exist.");
+  expect(screen.queryByRole("button", { name: "Try again" })).not.toBeInTheDocument();
 });

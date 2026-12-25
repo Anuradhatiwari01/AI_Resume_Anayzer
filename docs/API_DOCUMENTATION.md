@@ -2,7 +2,7 @@
 
 Base path `/api/v1`. The exact source is `frontend/openapi.json`, exported from FastAPI; the frontend types are generated from it.
 
-**Built so far (Phase 6):** every endpoint below.
+**Built:** every endpoint below. The frontend calls `/health` when it opens, to wake a sleeping server and to say so.
 
 All `analyses` requests need the header `X-Owner-Token` (32 random bytes, URL-safe).
 

@@ -34,8 +34,9 @@ frontend/
   src/
     api/          typed client, generated types
     components/   shared UI
-    features/     upload, report, history, landing
-    pages/, routes/
+    features/     upload, report, history, landing, server
+    pages/
+  e2e/            Playwright run
 docs/
 ```
 
