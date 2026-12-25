@@ -24,6 +24,8 @@
 | 18 | Skills the LLM finds are shown, never scored | A paraphrased skill still counts as missing; the report shows the line that may prove it | Proposed (built in Phase 6) |
 | 19 | LLM call runs beside matching by meaning: 8 s a try, 15 s in all, one retry (was 20 s a try) | A slow reply is dropped and the report has no AI part | Proposed (built in Phase 6) |
 | 20 | Call Groq with `httpx2`, which the server already has, not its SDK | Errors are mapped by hand | Proposed (built in Phase 6) |
+| 21 | 20 new reports a day per network address, counted in the database so that a restart keeps it | People behind one address share the allowance | Proposed (built in Phase 8) |
+| 22 | Read one file at a time and refuse more than 50,000 characters, to stay inside 512 MB | Uploads queue; a very long document is refused | Proposed (built in Phase 8) |
 
 ## Spike A: embedding model (passed, with a limit)
 
@@ -72,10 +74,27 @@ The real server in Docker at 512 MB and 0.1 CPU, 2026-12-25, made-up resumes:
 
 The call runs while the server compares lines, so an upload waits for the slower of the two, not both.
 
+## Phase 8 measurement
+
+The real server image at 512 MB and 0.1 CPU, 2026-12-25, made-up files, without the LLM.
+
+| Case | Time | Peak memory |
+|---|---|---|
+| Start until `/health` answers, tables updated | 42 to 59 s | not measured |
+| Two-page PDF, with job | 29 s (model still loading) | 286 MB |
+| One page of 47,000 characters | 43 s | 388 MB |
+| Five ten-page files of 47,000 characters at once | 98 to 306 s, all succeed | 323 MB |
+
+Before the limits, one ten-page PDF of 200,000 characters (219 KB) ran the server out of memory. Closing each page after reading it cut parsing from 394 MB to 42 MB. A 78 KB DOCX unpacking to 17 MB of XML took 300 s and 487 MB, and a 0.65 MB PDF of 50,000 shapes took 199 MB to parse; both are now refused.
+
+Running `alembic upgrade head` as its own command added about 33 s to every start, so `serve.py` runs it inside the server process.
+
+**Known limit:** a file built on purpose to unpack to something huge may still crash the server, which the host then restarts.
+
 ## Groq data terms
 
 Read on 2026-12-25. Groq's [services agreement](https://console.groq.com/docs/legal/services-agreement) (section 4.2) does not allow training on inputs or outputs without permission. Its [data page](https://console.groq.com/docs/your-data) says inputs are not kept by default, but may be logged for up to 30 days to fix errors or check abuse. Zero Data Retention turns that off.
 
 ## Open
 
-- Turn on Zero Data Retention in Groq's Data Controls before going public (Phase 8), and say on the upload page that text goes to Groq.
+- Turn on Zero Data Retention in Groq's Data Controls before going public: see [Deployment](DEPLOYMENT.md).

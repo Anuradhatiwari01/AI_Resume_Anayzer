@@ -1,0 +1,21 @@
+# The backend on Render's free plan. Values marked "sync: false" are typed in Render's dashboard.
+services:
+  - type: web
+    name: resumelens-api
+    runtime: docker
+    plan: free
+    region: singapore
+    rootDir: backend
+    healthCheckPath: /api/v1/health
+    # Deploy only commits whose CI checks passed.
+    autoDeployTrigger: checksPass
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: ALLOWED_ORIGINS
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      # Cloudflare, in front of Render, sets this to the visitor's address and refuses forged ones.
+      - key: CLIENT_IP_HEADER
+        value: CF-Connecting-IP

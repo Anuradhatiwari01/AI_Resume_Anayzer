@@ -35,13 +35,25 @@ Added in Phase 6.
 
 Holds the daily LLM budget so a server restart does not reset it. Every request sent counts, a retry included. One small row a day, so old rows are kept.
 
+## upload_usage
+
+Added in Phase 8.
+
+| Column | Type | Rules |
+|---|---|---|
+| `day` | date | primary key with `client_hash` (UTC) |
+| `client_hash` | char(64) | keyed hash (HMAC-SHA256) of the visitor's network address |
+| `requests` | integer | not null, default 0 |
+
+Limits how many new reports one address can make in a day. The address itself is never stored, and rows from earlier days are deleted by cleanup.
+
 ## Why one JSON column
 
 A report is always written and read as a whole. Separate skill and suggestion tables would add joins with nothing using them. Fields needed for lists and limits are real columns.
 
 ## Not stored
 
-Resume file, raw text, job description text, name, email, phone, the raw token.
+Resume file, raw text, job description text, name, email, phone, network address, the raw token.
 
 Note: the report contains short evidence snippets from the resume and the job description, and the file name, which can still identify a person. That is why it expires and can be deleted.
 

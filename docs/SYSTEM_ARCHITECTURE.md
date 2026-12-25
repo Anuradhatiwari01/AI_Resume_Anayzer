@@ -30,6 +30,7 @@ backend/
     data/         skills.json
   migrations/
   tests/
+  serve.py        start-up in the container: migrate, then serve
 frontend/
   src/
     api/          typed client, generated types
@@ -67,14 +68,14 @@ The browser creates a random 32-byte token once, keeps it in `localStorage` and 
 
 | Risk | Control |
 |---|---|
-| Huge or hostile file | Stop reading at 5 MB; check file signature; limit PDF pages and unzipped DOCX size |
+| Huge or hostile file | Stop reading at 5 MB; check file signature; limit PDF pages and objects, unzipped DOCX and XML size and amount of text; read one file at a time |
 | Prompt injection in resume or job text | Treat as data; validate the reply against a schema; LLM cannot set scores; show as plain text |
 | Personal data leaking to the LLM | Remove email, phone, links and name before the call (best effort) |
 | Reading another person's report | Every query filters by owner hash; a miss returns 404 |
-| Abuse of the free quota | Per-address rate limit and a daily LLM budget |
+| Abuse of the free quota | 20 new reports a day for each address (IPv6: each /64), and a daily LLM budget. Saved reports, history and health are not limited |
 | Secrets | Environment variables only; `.env` ignored by Git |
 | Error leaks | Fixed error messages; details only in logs |
 
 ## Logging
 
-One structured log line per stage with request id, stage, duration and result. Never log file content, extracted text, names or tokens.
+One line per request with request id, method, path, status and duration, and one warning when something fails. Never log file content, extracted text, names, addresses or tokens: errors are logged by type and code location, without their message, and the server's access log is off.

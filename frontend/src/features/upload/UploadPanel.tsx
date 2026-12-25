@@ -117,6 +117,11 @@ export default function UploadPanel({ loading, error, onAnalyze, onFileChange }:
       <p role="status" className="mt-3 text-center text-sm text-zinc-400">
         {loading ? "This can take up to 30 seconds." : ""}
       </p>
+      <p className="text-center text-sm text-zinc-400">
+        Text from your resume and the job goes to Groq, an AI service, after email, phone, links and
+        name are removed where found. Groq does not train on it but may log it for up to 30 days.
+        Reports quote some resume lines and are deleted after 30 days.
+      </p>
     </section>
   );
 }

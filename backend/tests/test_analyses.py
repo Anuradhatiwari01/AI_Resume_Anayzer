@@ -5,7 +5,7 @@ import pytest
 from app.api import analyses
 from app.parsing import MAX_BYTES
 from export_openapi import TARGET
-from tests.files import LINES, make_docx, make_pdf, make_table_docx
+from tests.files import LINES, make_docx, make_padded_docx, make_pdf, make_table_docx
 
 
 def upload(api, name: str, content: bytes):
@@ -127,3 +127,36 @@ def test_frontend_schema_is_current(api):
     committed = json.loads(TARGET.read_text(encoding="utf-8"))
 
     assert committed == api.app.openapi(), "Run: python export_openapi.py"
+
+
+@pytest.mark.parametrize(
+    ("name", "content"),
+    [
+        ("one-page.pdf", make_pdf([*LINES, *["Kept the order service running. " * 4] * 400])),
+        ("ten-pages.pdf", make_pdf([*LINES, *["Kept the order service running. " * 4] * 40], 10)),
+        ("long.docx", make_docx([*LINES, *["Kept the order service running. " * 4] * 400])),
+    ],
+    ids=["one-packed-page", "many-full-pages", "docx"],
+)
+def test_refuses_far_more_text_than_a_resume(api, name, content):
+    response = upload(api, name, content)
+
+    assert response.status_code == 413
+    assert response.json()["error"]["code"] == "FILE_TOO_LARGE"
+
+
+@pytest.mark.parametrize(
+    ("name", "content"),
+    [
+        ("shapes.pdf", make_pdf(shapes=25_000)),
+        ("tags.docx", make_padded_docx(600_000)),
+    ],
+    ids=["pdf-shapes", "docx-tags"],
+)
+def test_refuses_a_small_file_that_is_costly_to_read(api, name, content):
+    assert len(content) < MAX_BYTES
+
+    response = upload(api, name, content)
+
+    assert response.status_code == 413
+    assert response.json()["error"]["code"] == "FILE_TOO_LARGE"

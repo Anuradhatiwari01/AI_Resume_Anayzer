@@ -8,7 +8,8 @@ type ErrorResponse = components["schemas"]["ErrorResponse"];
 export type Job = { title: string; description: string };
 
 // Empty in development: Vite forwards /api to the backend.
-const BASE_URL = import.meta.env.VITE_API_URL ?? "";
+// A closing slash is dropped, or every address would get two.
+const BASE_URL = (import.meta.env.VITE_API_URL ?? "").replace(/\/+$/, "");
 // A sleeping free server needs about a minute to wake up.
 const TIMEOUT_MS = 90_000;
 

@@ -37,3 +37,9 @@ def test_cors_allows_only_configured_origins(origin, allowed):
     response = client(None).get("/api/v1/health", headers={"Origin": origin})
 
     assert ("access-control-allow-origin" in response.headers) is allowed
+
+
+def test_a_closing_slash_in_the_setting_does_not_break_cors():
+    settings = Settings(_env_file=None, allowed_origins="https://app.example/")
+
+    assert settings.origins == ["https://app.example"]

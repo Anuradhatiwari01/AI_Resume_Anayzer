@@ -271,6 +271,7 @@ test("says what the app does and names the page", () => {
     "0",
   );
   expect(document.title).toBe("ResumeLens AI");
+  expect(screen.getByText(/goes to Groq/)).toHaveTextContent("deleted after 30 days");
 });
 
 test("forgets the last error when another file is chosen", async () => {

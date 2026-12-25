@@ -5,6 +5,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Form, Query, Request, Response, UploadFile
 from sqlalchemy.orm import Session
 
+from app.api.limits import take_upload
 from app.api.owner import get_owner_hash
 from app.db import get_session, repository
 from app.errors import AppError
@@ -44,7 +45,10 @@ def _not_found() -> AppError:
 @router.post(
     "/analyses",
     status_code=201,
-    responses={200: {"model": Report, "description": "Saved report"}, **_errors(413, 415, 422)},
+    responses={
+        200: {"model": Report, "description": "Saved report"},
+        **_errors(413, 415, 422, 429),
+    },
 )
 def create_analysis(
     request: Request,
@@ -79,6 +83,8 @@ def create_analysis(
         response.status_code = 200
         return saved
 
+    # Counted here, so that a saved report costs nothing to open again.
+    take_upload(request, session)
     report = analyze(content, file.filename or "", description, title, advisor)
     if saved:
         report.id = saved.id  # the incomplete report is replaced, so links to it still work

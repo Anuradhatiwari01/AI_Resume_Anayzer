@@ -2,7 +2,7 @@
 
 Upload a resume, add a job description, and get an explainable compatibility report: a score with its breakdown, the evidence behind it, missing skills and recommendations.
 
-> **Status: being rebuilt.** Today you can upload a PDF or DOCX, add a job description, get an explainable score and reopen past reports. Experience is also compared by meaning, and a free Groq key adds AI notes and suggestions that do not change the score. It works by keyboard and on a phone. It is not online yet. See the [plan](docs/IMPLEMENTATION_PLAN.md).
+> **Status: being rebuilt.** Today you can upload a PDF or DOCX, add a job description, get an explainable score and reopen past reports. Experience is also compared by meaning, and a free Groq key adds AI notes and suggestions that do not change the score. It works by keyboard and on a phone. It is ready to deploy but not online yet. See the [plan](docs/IMPLEMENTATION_PLAN.md).
 
 ## Documents
 
@@ -18,6 +18,7 @@ Upload a resume, add a job description, and get an explainable compatibility rep
 | [Implementation plan](docs/IMPLEMENTATION_PLAN.md) | Phases and progress |
 | [Testing strategy](docs/TESTING_STRATEGY.md) | How we check it works |
 | [Development guide](docs/DEVELOPMENT_GUIDE.md) | Setup and daily workflow |
+| [Deployment](docs/DEPLOYMENT.md) | Putting it online |
 | [Decisions](docs/DECISIONS.md) | Choices made and still open |
 
 ## Run it

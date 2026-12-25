@@ -52,3 +52,13 @@ class LlmUsage(Base):
 
     day: Mapped[date] = mapped_column(Date, primary_key=True)
     requests: Mapped[int] = mapped_column(Integer, server_default="0")
+
+
+class UploadUsage(Base):
+    """Analyses asked for from one network address in a day. The address is not stored."""
+
+    __tablename__ = "upload_usage"
+
+    day: Mapped[date] = mapped_column(Date, primary_key=True)
+    client_hash: Mapped[str] = mapped_column(CHAR(64), primary_key=True)
+    requests: Mapped[int] = mapped_column(Integer, server_default="0")

@@ -1,11 +1,14 @@
 import io
 import re
+import threading
 import unicodedata
 import zipfile
 from collections.abc import Iterator
+from itertools import islice
 from pathlib import Path
 
 import pdfplumber
+import pypdfium2
 from docx import Document
 from docx.table import Table
 
@@ -14,7 +17,14 @@ from app.errors import AppError
 MAX_BYTES = 5 * 1024 * 1024
 MAX_PDF_PAGES = 10
 MAX_DOCX_UNZIPPED_BYTES = 20 * 1024 * 1024
+# A small file can hold millions of shapes or XML tags, which take minutes and too much memory.
+MAX_PDF_OBJECTS = 20_000
+MAX_DOCX_XML_BYTES = 3 * 1024 * 1024
 MIN_TEXT_CHARS = 200
+MAX_TEXT_CHARS = 50_000  # far more than a resume holds
+
+# Reading a file is the memory peak of the server, and PDFium is not thread-safe.
+_one_at_a_time = threading.Lock()
 
 
 def extract_text(content: bytes, file_name: str) -> str:
@@ -31,7 +41,8 @@ def extract_text(content: bytes, file_name: str) -> str:
         raise AppError("INVALID_FILE_TYPE", "Only PDF and DOCX files are supported.")
 
     try:
-        text = reader(content)
+        with _one_at_a_time:
+            text = reader(content)
     except AppError:
         raise
     except Exception as error:
@@ -40,6 +51,7 @@ def extract_text(content: bytes, file_name: str) -> str:
             "UNREADABLE_FILE", "The file could not be read. It may be damaged."
         ) from error
 
+    _check_length(len(text))
     text = clean_text(text)
     if len(text) < MIN_TEXT_CHARS:
         raise AppError(
@@ -49,16 +61,37 @@ def extract_text(content: bytes, file_name: str) -> str:
     return text
 
 
+def _check_length(characters: int) -> None:
+    if characters > MAX_TEXT_CHARS:
+        raise AppError("FILE_TOO_LARGE", "The file has far more text than a resume.")
+
+
 def _read_pdf(content: bytes) -> str:
-    with pdfplumber.open(io.BytesIO(content)) as pdf:
-        if len(pdf.pages) > MAX_PDF_PAGES:
+    # PDFium counts the text first: it is light, while pdfplumber on a packed page is not.
+    with pypdfium2.PdfDocument(content) as document:
+        if len(document) > MAX_PDF_PAGES:
             raise AppError("FILE_TOO_LARGE", f"The PDF has more than {MAX_PDF_PAGES} pages.")
-        return "\n".join(page.extract_text() or "" for page in pdf.pages)
+        _check_length(sum(page.get_textpage().count_chars() for page in document))
+        objects = (item for page in document for item in page.get_objects())
+        if sum(1 for _ in islice(objects, MAX_PDF_OBJECTS + 1)) > MAX_PDF_OBJECTS:
+            raise AppError("FILE_TOO_LARGE", "The PDF is too complex for a resume.")
+
+    lines = []
+    with pdfplumber.open(io.BytesIO(content)) as pdf:
+        for page in pdf.pages:
+            lines.append(page.extract_text() or "")
+            page.close()  # or the characters of every page stay in memory
+    return "\n".join(lines)
 
 
 def _read_docx(content: bytes) -> str:
     with zipfile.ZipFile(io.BytesIO(content)) as archive:
-        if sum(item.file_size for item in archive.infolist()) > MAX_DOCX_UNZIPPED_BYTES:
+        parts = archive.infolist()
+        if (
+            sum(part.file_size for part in parts) > MAX_DOCX_UNZIPPED_BYTES
+            or sum(part.file_size for part in parts if part.filename.endswith(".xml"))
+            > MAX_DOCX_XML_BYTES
+        ):
             raise AppError("FILE_TOO_LARGE", "The document is too large once unpacked.")
 
     document = Document(io.BytesIO(content))
