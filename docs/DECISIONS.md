@@ -19,13 +19,13 @@
 | 13 | Dark theme only in version 1 | No light mode | Accepted |
 | 14 | Same repository; port the useful UI pieces from `main` | Old history stays | Accepted |
 | 15 | TypeScript 6.0, not 7 | `typescript-eslint` does not support 7 yet | Accepted |
-| 16 | Keep semantic matching, but embed at most 30 lines per analysis | Very long resumes are only partly compared by meaning | Proposed (built in Phase 5) |
-| 17 | Match duties by meaning, never skill names | A paraphrased skill is missed until the LLM step | Proposed (built in Phase 5) |
-| 18 | Skills the LLM finds are shown, never scored | A paraphrased skill still counts as missing; the report shows the line that may prove it | Proposed (built in Phase 6) |
-| 19 | LLM call runs beside matching by meaning: 8 s a try, 15 s in all, one retry (was 20 s a try) | A slow reply is dropped and the report has no AI part | Proposed (built in Phase 6) |
-| 20 | Call Groq with `httpx2`, which the server already has, not its SDK | Errors are mapped by hand | Proposed (built in Phase 6) |
-| 21 | 20 new reports a day per network address, counted in the database so that a restart keeps it | People behind one address share the allowance | Proposed (built in Phase 8) |
-| 22 | Read one file at a time and refuse more than 50,000 characters, to stay inside 512 MB | Uploads queue; a very long document is refused | Proposed (built in Phase 8) |
+| 16 | Keep semantic matching, but embed at most 30 lines per analysis | Very long resumes are only partly compared by meaning | Accepted |
+| 17 | Match duties by meaning, never skill names | A paraphrased skill is missed until the LLM step | Accepted |
+| 18 | Skills the LLM finds are shown, never scored | A paraphrased skill still counts as missing; the report shows the line that may prove it | Accepted |
+| 19 | LLM call runs beside matching by meaning: 8 s a try, 15 s in all, one retry (was 20 s a try) | A slow reply is dropped and the report has no AI part | Accepted |
+| 20 | Call Groq with `httpx2`, which the server already has, not its SDK | Errors are mapped by hand | Accepted |
+| 21 | 20 new reports a day per network address, counted in the database so that a restart keeps it | People behind one address share the allowance | Accepted |
+| 22 | Read one file at a time and refuse more than 50,000 characters, to stay inside 512 MB | Uploads queue; a very long document is refused | Accepted |
 
 ## Spike A: embedding model (passed, with a limit)
 
