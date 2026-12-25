@@ -40,3 +40,11 @@ def find_skills(text: str, skills_section: str = "") -> list[str]:
         for name, anywhere, strict in _dictionary()
         if any(p.search(text) for p in anywhere) or any(p.search(skills_section) for p in strict)
     ]
+
+
+def remove_skills(text: str) -> str:
+    """The text without the names of dictionary skills."""
+    for _, anywhere, strict in _dictionary():
+        for pattern in (*anywhere, *strict):
+            text = pattern.sub(" ", text)
+    return text

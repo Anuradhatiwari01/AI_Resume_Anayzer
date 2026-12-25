@@ -19,7 +19,8 @@
 | 13 | Dark theme only in version 1 | No light mode | Accepted |
 | 14 | Same repository; port the useful UI pieces from `main` | Old history stays | Accepted |
 | 15 | TypeScript 6.0, not 7 | `typescript-eslint` does not support 7 yet | Accepted |
-| 16 | Keep semantic matching, but embed at most 30 lines per analysis | Very long resumes are only partly compared by meaning | Proposed |
+| 16 | Keep semantic matching, but embed at most 30 lines per analysis | Very long resumes are only partly compared by meaning | Proposed (built in Phase 5) |
+| 17 | Match duties by meaning, never skill names | A paraphrased skill is missed until the LLM step | Proposed (built in Phase 5) |
 
 ## Spike A: embedding model (passed, with a limit)
 
@@ -34,6 +35,21 @@
 Similarity: paraphrase 0.79, related 0.50, unrelated 0.41 (one pair each, so only a first sign).
 
 Memory fits. 60 lines is too slow to leave room for parsing and the LLM within 30 s, so decision 16 caps it at 30 lines (about 10 s, estimated). Render's processor may differ, so measure again after deployment.
+
+## Phase 5 measurement
+
+The real server in Docker at 512 MB and 0.1 CPU, 2026-12-25, with 10 job requirements and 20 resume lines:
+
+| Case | Upload time | Peak memory |
+|---|---|---|
+| Typical DOCX | 13.5 s | 374 MB |
+| Two-page PDF | 16.8 s | 384 MB |
+| Very long lines (worst case) | 23.4 s | 382 MB |
+| Model unavailable | 16.4 s | 164 MB |
+
+The server answers after about 33 s and has the model loaded after about 53 s. An upload before that waits. With 40 lines the worst case took 47 s, which is why decision 16 counts job and resume lines together.
+
+**For Phase 6:** the worst case leaves about 6 s of the 30 s target, so a 20 s LLM timeout with a retry does not fit.
 
 ## Spike B: Groq call (passed)
 

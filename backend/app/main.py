@@ -1,4 +1,5 @@
 import logging
+import threading
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
@@ -10,6 +11,7 @@ from app.api.limits import add_body_limit
 from app.config import Settings
 from app.db import make_engine
 from app.db.cleanup import Cleanup
+from app.matching.semantic import warm_up
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -20,6 +22,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
+        threading.Thread(target=warm_up, daemon=True).start()
         if app.state.cleanup:
             app.state.cleanup.run_if_due()
         yield

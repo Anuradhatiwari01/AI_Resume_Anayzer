@@ -25,7 +25,7 @@ class Match:
     evidence: str
 
 
-def _evidence(line: str) -> str:
+def evidence_line(line: str) -> str:
     """A resume line to show as proof, without contact details."""
     line = PHONE.sub("[phone]", EMAIL.sub("[email]", line)).strip(" •*-")
     if len(line) <= MAX_EVIDENCE_CHARS:
@@ -42,21 +42,20 @@ def match_skills(
     # Lines that describe work are better proof than a list of skills.
     lines = sorted(text.splitlines(), key=lambda line: line in skills_lines)
 
-    def proof(name: str) -> str | None:
-        for line in lines:
-            listed = line if line in skills_lines or line in skills_section else ""
-            if name in find_skills(line, listed):
-                return line
-        return None
+    # Later lines first, so that the best proof is the one that stays.
+    proof: dict[str, str] = {}
+    for line in reversed(lines):
+        listed = line if line in skills_lines or line in skills_section else ""
+        proof.update(dict.fromkeys(find_skills(line, listed), line))
 
     matched: list[Match] = []
     missing: list[str] = []
     for name in wanted:
-        if line := proof(name):
+        if line := proof.get(name):
             match_type = "exact" if name.lower() in line.lower() else "alias"
-            matched.append(Match(name, match_type, _evidence(line)))
-        elif line := next(filter(None, map(proof, IMPLIED_BY.get(name, []))), None):
-            matched.append(Match(name, "implied", _evidence(line)))
+            matched.append(Match(name, match_type, evidence_line(line)))
+        elif line := next(filter(None, map(proof.get, IMPLIED_BY.get(name, []))), None):
+            matched.append(Match(name, "implied", evidence_line(line)))
         else:
             missing.append(name)
     return matched, missing

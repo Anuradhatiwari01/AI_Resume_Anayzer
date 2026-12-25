@@ -2,7 +2,7 @@ from datetime import datetime
 from typing import Literal
 from uuid import UUID
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 from app.errors import ErrorCode
 
@@ -58,6 +58,8 @@ class ResumeFacts(BaseModel):
 
 
 class Report(BaseModel):
+    model_config = ConfigDict(json_schema_serialization_defaults_required=True)
+
     id: UUID
     created_at: datetime
     file_name: str
@@ -71,6 +73,9 @@ class Report(BaseModel):
     recommendations: list[Recommendation]
     warnings: list[str]
     resume: ResumeFacts
+    # "unavailable": the model failed, so this report is made again on the next upload.
+    # Reports saved before meaning was matched have no value.
+    semantic_status: Literal["ok", "unavailable", "not_used"] = "not_used"
 
 
 class ReportSummary(BaseModel):

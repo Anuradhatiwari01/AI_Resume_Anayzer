@@ -48,6 +48,14 @@ Backend, from `backend/`:
 
 Check http://localhost:8000/api/v1/health.
 
+The first start downloads the embedding model (about 70 MB). Without it the app still works, but leaves out relevant experience.
+
+The server image, with the model inside, from `backend/`:
+
+```powershell
+docker build -t resumelens-backend .
+```
+
 Frontend, from `frontend/`:
 
 ```powershell

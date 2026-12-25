@@ -17,9 +17,9 @@ job description -> job facts ---------------------------------+
 | 3 | Clean | Fix spacing, hyphenation and bullets; require about 200 characters | `NO_TEXT_FOUND` (often a scanned file) |
 | 4 | Sections | Match headings and their aliases | Warning, treat as one block |
 | 5 | Resume facts | Contact by pattern; skills from dictionary; date ranges to total years, overlaps merged; degrees | Missing values stay empty, never guessed |
-| 6 | Job facts | Split required and preferred; skills; minimum years | No job text: skip 6 and matching |
+| 6 | Job facts | Split required and preferred; skills; minimum years; lines that describe duties | No job text: skip 6 and matching |
 | 7 | LLM | One call, see below | `ai.status = unavailable`, continue |
-| 8 | Match | Exact, alias or implied (PostgreSQL proves SQL), then meaning for what is left | Semantic off: keep exact and alias |
+| 8 | Match | Skills: exact, alias or implied (PostgreSQL proves SQL). Duties: by meaning | Model unavailable: skills only, with a warning |
 | 9 | Score | Weighted parts, see below | |
 | 10 | Recommend | Rules from failed checks and missing skills, plus LLM suggestions marked as AI | |
 | 11 | Save | Report only; file and text are discarded | `INTERNAL` |
@@ -34,23 +34,38 @@ job description -> job facts ---------------------------------+
 
 ## Limits from the Phase 0 tests
 
-- At most 30 lines (job requirements and resume bullets together) are embedded per analysis.
+- At most 30 lines are embedded per analysis: up to 10 job requirements, the rest from the resume. Each is cut at 200 characters.
 - Suggestions never tell the user to claim a skill or experience the resume does not show.
 - Years of experience are a number, not a skill.
 
-## Scoring (version 1)
+## Matching by meaning
+
+- **Job lines:** required lines that describe work. Headings, text about the employer, lines that only list skills, and lines that ask for years are left out.
+- **Resume lines:** experience and projects, bullet points first. Without those headings, everything except skills and education.
+- A requirement counts when its closest resume line has a similarity of at least **0.66**. The report shows both lines.
+- Skill names are never matched by meaning: "Java" scores 0.66 against a line about JavaScript.
+
+The cut-off comes from the tuning half of `backend/tests/semantic_pairs.json`, labelled before measuring:
+
+| Pairs | Matching, found | Unrelated, wrongly matched |
+|---|---|---|
+| Tuning | 15 of 18 | 0 of 20 |
+| Held out | 9 of 12 | 1 of 14 |
+
+The two groups overlap a little, so the cut-off prefers missing a match over claiming one that is not there.
+
+## Scoring (version 3)
 
 | Part | Weight | Measure |
 |---|---|---|
 | Required skills | 40 | Share of required skills matched |
-| Relevant experience | 25 | How close resume bullets are in meaning to each job requirement |
+| Relevant experience | 25 | Share of job requirements with a resume line close in meaning |
 | Resume quality | 15 | Checks below |
 | Preferred skills | 10 | Share of preferred skills matched |
 | Years of experience | 10 | Found years against required years, capped at full marks |
 
-- A part that does not apply (no preferred skills listed, no years stated, semantic off) is dropped and the other weights are scaled to 100.
+- A part that does not apply (no preferred skills listed, no years stated, no duties listed, model unavailable) is dropped and the other weights are scaled to 100.
 - Without a job description, the score is resume quality only.
-- The semantic cut-off values are set from the test pairs in [Testing strategy](TESTING_STRATEGY.md), not guessed.
 - Any change to weights, dictionary or cut-offs raises `scoring_version`.
 
 ## Resume quality checks
@@ -61,8 +76,8 @@ This is **not** a real ATS result. No standard ATS score exists, so the app call
 
 ## Caching
 
-The same owner sending the same file, job description, job title and scoring version gets the stored report back without re-reading it. From Phase 6, a report made while the LLM was unavailable is replaced, not reused. A cached report keeps its original years of experience, even if a current job has since grown longer.
+The same owner sending the same file, job description, job title and scoring version gets the stored report back without re-reading it. A report made while the embedding model was unavailable is replaced, not reused, and keeps its address. Phase 6 does the same for the LLM. A cached report keeps its original years of experience, even if a current job has since grown longer.
 
 ## Known limits
 
-Two-column PDFs can be read out of order. Text inside Word text boxes is not read. Scanned images cannot be read. Skills missing from the dictionary are found only with the LLM.
+Two-column PDFs can be read out of order. Text inside Word text boxes is not read. Scanned images cannot be read. Skills missing from the dictionary are found only with the LLM. Matching by meaning can be fooled by a shared word, such as sales "accounts" and user "accounts".

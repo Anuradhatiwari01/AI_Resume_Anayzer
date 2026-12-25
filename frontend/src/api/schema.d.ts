@@ -128,6 +128,11 @@ export interface components {
              * @enum {string}
              */
             database: "ok" | "unavailable" | "not_configured";
+            /**
+             * Model
+             * @enum {string}
+             */
+            model: "loaded" | "not_loaded" | "unavailable";
         };
         /** MatchedSkill */
         MatchedSkill: {
@@ -210,6 +215,12 @@ export interface components {
             /** Warnings */
             warnings: string[];
             resume: components["schemas"]["ResumeFacts"];
+            /**
+             * Semantic Status
+             * @default not_used
+             * @enum {string}
+             */
+            semantic_status: "ok" | "unavailable" | "not_used";
         };
         /** ReportSummary */
         ReportSummary: {

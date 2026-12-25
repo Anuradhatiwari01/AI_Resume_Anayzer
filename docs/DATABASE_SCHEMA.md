@@ -21,7 +21,7 @@ PostgreSQL, changed only through Alembic migrations (LF line endings). No files 
 Indexes:
 
 - `(owner_hash, created_at desc)` for history.
-- Unique `(owner_hash, input_hash)`, for reuse. Saving replaces an expired row.
+- Unique `(owner_hash, input_hash)`, for reuse. Saving replaces an expired row, or a report made without the embedding model.
 - `(expires_at)` for cleanup.
 
 ## llm_usage
@@ -43,7 +43,7 @@ A report is always written and read as a whole. Separate skill and suggestion ta
 
 Resume file, raw text, job description text, name, email, phone, the raw token.
 
-Note: the report contains short evidence snippets and the file name, which can still identify a person. That is why it expires and can be deleted.
+Note: the report contains short evidence snippets from the resume and the job description, and the file name, which can still identify a person. That is why it expires and can be deleted.
 
 ## Cleanup
 
