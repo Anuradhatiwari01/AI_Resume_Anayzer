@@ -1,35 +1,25 @@
 # AI Resume Analyzer
 
-Upload a resume (PDF or DOCX, up to 5 MB) and get AI feedback: ATS and job match scores, section scores, missing skills and suggestions. Past results are kept in the browser.
+Upload a resume, add a job description, and get an explainable compatibility report: a score with its breakdown, the evidence behind it, missing skills and recommendations.
 
-- **Frontend:** React, Vite, Tailwind CSS
-- **Backend:** FastAPI, in [`backend/`](backend/)
-- **AI:** Groq, with OpenAI as a fallback
+> **Status: being rebuilt.** Phase 0 (foundations) is in progress. You cannot analyze a resume with this branch yet. The old prototype is still on `main`.
+
+## Documents
+
+| Document | What it answers |
+|---|---|
+| [Codebase audit](docs/CODEBASE_AUDIT.md) | What was in the old code and what was broken |
+| [Project requirements](docs/PROJECT_REQUIREMENTS.md) | What we are building and what "done" means |
+| [System architecture](docs/SYSTEM_ARCHITECTURE.md) | How the parts fit together |
+| [Tech stack](docs/TECH_STACK.md) | Which tools and why |
+| [Processing pipeline](docs/PROCESSING_PIPELINE.md) | How a resume becomes a report |
+| [Database schema](docs/DATABASE_SCHEMA.md) | What is stored |
+| [API documentation](docs/API_DOCUMENTATION.md) | Frontend and backend contract |
+| [Implementation plan](docs/IMPLEMENTATION_PLAN.md) | Phases and progress |
+| [Testing strategy](docs/TESTING_STRATEGY.md) | How we check it works |
+| [Development guide](docs/DEVELOPMENT_GUIDE.md) | Setup and daily workflow |
+| [Decisions](docs/DECISIONS.md) | Choices made and still open |
 
 ## Run it
 
-You need Python 3 and Node.js 20.19+ or 22.12+. Run both parts in separate terminals.
-
-### 1. Backend (port 8000)
-
-```bash
-cd backend
-python -m venv venv
-source venv/bin/activate        # Windows: venv\Scripts\activate
-pip install -r requirements.txt
-export GROQ_API_KEY=your_key    # PowerShell: $env:GROQ_API_KEY="your_key"
-uvicorn main:app --port 8000
-```
-
-You can set `OPENAI_API_KEY` instead. **Without a working key the app still runs, but it shows fixed sample results, not an analysis of your resume.**
-
-### 2. Frontend (port 5173)
-
-From the project root:
-
-```bash
-npm install
-npm run dev
-```
-
-Open http://localhost:5173/upload and choose a resume.
+See the [Development guide](docs/DEVELOPMENT_GUIDE.md).
