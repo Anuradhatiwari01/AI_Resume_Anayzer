@@ -70,11 +70,16 @@ def create_analysis(
     content = file.file.read(MAX_BYTES + 1)
     input_hash = _input_hash(content, description, title)
     saved = repository.find_by_input(session, owner, input_hash)
-    if saved and saved.semantic_status != "unavailable":
+    advisor = request.app.state.advisor
+    # A report that lacks the model's or the embedding's part is made again.
+    incomplete = saved and (
+        saved.semantic_status == "unavailable" or (advisor and saved.ai.status != "ok")
+    )
+    if saved and not incomplete:
         response.status_code = 200
         return saved
 
-    report = analyze(content, file.filename or "", description, title)
+    report = analyze(content, file.filename or "", description, title, advisor)
     if saved:
         report.id = saved.id  # the incomplete report is replaced, so links to it still work
     repository.save(session, report, owner, input_hash)

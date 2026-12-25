@@ -2,7 +2,7 @@
 
 Upload a resume, add a job description, and get an explainable compatibility report: a score with its breakdown, the evidence behind it, missing skills and recommendations.
 
-> **Status: being rebuilt.** Today you can upload a PDF or DOCX, add a job description, get an explainable score and reopen past reports. Experience is also compared by meaning. AI advice is not built yet. See the [plan](docs/IMPLEMENTATION_PLAN.md).
+> **Status: being rebuilt.** Today you can upload a PDF or DOCX, add a job description, get an explainable score and reopen past reports. Experience is also compared by meaning, and a free Groq key adds AI notes and suggestions that do not change the score. See the [plan](docs/IMPLEMENTATION_PLAN.md).
 
 ## Documents
 

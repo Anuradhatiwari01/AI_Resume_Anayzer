@@ -100,9 +100,11 @@ npm run lint; npm test; npm run build
 |---|---|
 | `DATABASE_URL` | Postgres connection |
 | `ALLOWED_ORIGINS` | Frontend addresses, comma separated |
-| `GROQ_API_KEY` | Optional until Phase 6 |
+| `GROQ_API_KEY` | Optional. Without it the report has no AI part |
+| `LLM_ENABLED` | `false` switches the AI part off (default `true`) |
+| `LLM_DAILY_LIMIT` | Requests to Groq a day (default 90) |
 
-Later phases add `LLM_ENABLED`, `LLM_DAILY_LIMIT` and the frontend's `VITE_API_URL`.
+Phase 8 adds the frontend's `VITE_API_URL`.
 
 ## Risk tests (Phase 0)
 

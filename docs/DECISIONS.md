@@ -21,6 +21,9 @@
 | 15 | TypeScript 6.0, not 7 | `typescript-eslint` does not support 7 yet | Accepted |
 | 16 | Keep semantic matching, but embed at most 30 lines per analysis | Very long resumes are only partly compared by meaning | Proposed (built in Phase 5) |
 | 17 | Match duties by meaning, never skill names | A paraphrased skill is missed until the LLM step | Proposed (built in Phase 5) |
+| 18 | Skills the LLM finds are shown, never scored | A paraphrased skill still counts as missing; the report shows the line that may prove it | Proposed (built in Phase 6) |
+| 19 | LLM call runs beside matching by meaning: 8 s a try, 15 s in all, one retry (was 20 s a try) | A slow reply is dropped and the report has no AI part | Proposed (built in Phase 6) |
+| 20 | Call Groq with `httpx2`, which the server already has, not its SDK | Errors are mapped by hand | Proposed (built in Phase 6) |
 
 ## Spike A: embedding model (passed, with a limit)
 
@@ -57,6 +60,22 @@ One call with a made-up resume and job: 2.0 s, 362 tokens in, 280 out. Response 
 
 Two things to fix in the Phase 6 prompt: it listed "2+ years experience" as a skill, and it suggested adding skills the person may not have. Advice must never tell someone to claim a skill they lack.
 
+## Phase 6 measurement
+
+The real server in Docker at 512 MB and 0.1 CPU, 2026-12-25, made-up resumes:
+
+| Case | Upload time | Peak memory |
+|---|---|---|
+| Real Groq call, short resume and job | 5.7 s | 288 MB |
+| Groq unreachable, very long lines, with job | 18.7 s | not measured |
+| Groq unreachable, no job | 17.1 s | not measured |
+
+The call runs while the server compares lines, so an upload waits for the slower of the two, not both.
+
+## Groq data terms
+
+Read on 2026-12-25. Groq's [services agreement](https://console.groq.com/docs/legal/services-agreement) (section 4.2) does not allow training on inputs or outputs without permission. Its [data page](https://console.groq.com/docs/your-data) says inputs are not kept by default, but may be logged for up to 30 days to fix errors or check abuse. Zero Data Retention turns that off.
+
 ## Open
 
-- Does Groq's retention and training policy suit public use? (read before Phase 8)
+- Turn on Zero Data Retention in Groq's Data Controls before going public (Phase 8), and say on the upload page that text goes to Groq.

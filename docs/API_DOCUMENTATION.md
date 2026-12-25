@@ -2,7 +2,7 @@
 
 Base path `/api/v1`. The exact source is `frontend/openapi.json`, exported from FastAPI; the frontend types are generated from it.
 
-**Built so far (Phase 5):** every endpoint below. The report has no `ai` field yet (Phase 6).
+**Built so far (Phase 6):** every endpoint below.
 
 All `analyses` requests need the header `X-Owner-Token` (32 random bytes, URL-safe).
 
@@ -53,7 +53,13 @@ All `analyses` requests need the header `X-Owner-Token` (32 random bytes, URL-sa
   },
   "checks": [{ "id": "quantified_bullets", "passed": false, "message": "..." }],
   "recommendations": [{ "id": "r1", "priority": "high", "message": "...", "reason": "...", "source": "rule" }],
-  "ai": { "status": "ok", "summary": "..." },
+  "ai": {
+    "status": "ok",
+    "summary": "...",
+    "resume_skills": ["Temporal"],
+    "job_skills": [{ "name": "ClickHouse", "importance": "preferred", "in_resume": false }],
+    "shown_skills": [{ "name": "REST APIs", "evidence": "Built HTTP endpoints with FastAPI" }]
+  },
   "warnings": [],
   "resume": { "skills": ["Python"], "experience_years": 2.0, "degrees": [] },
   "semantic_status": "ok"
@@ -64,7 +70,15 @@ All `analyses` requests need the header `X-Owner-Token` (32 random bytes, URL-sa
 
 `semantic_status` is `ok`, `not_used` (no job match, or the job lists no duties) or `unavailable` (the model failed: there is a warning, and the next identical upload replaces the report).
 
-The numbers above only illustrate the shape. `source` is `rule` or `ai`. When `ai.status` is `unavailable`, `summary` is `null`.
+The numbers above only illustrate the shape. `source` is `rule` or `ai`; AI suggestions come last, with priority `low`.
+
+`ai` never affects `overall_score`, `components` or `skills`. Its `status` is:
+
+- `ok`: the model answered. `summary` can still be `null`.
+- `unavailable`: the call failed, was too slow or the daily budget was used up. The rest of `ai` is empty, and the next identical upload replaces the report.
+- `off`: no call was made (no key, or `LLM_ENABLED=false`).
+
+`ai.resume_skills` and `ai.job_skills` are skills outside the dictionary. `ai.shown_skills` are missing skills that a resume line may show in other words.
 
 List items contain `id`, `created_at`, `file_name`, `job_title`, `score_type` and `overall_score`.
 
@@ -84,7 +98,7 @@ List items contain `id`, `created_at`, `file_name`, `job_title`, `score_type` an
 | 429 | `RATE_LIMITED` (sends `Retry-After`) |
 | 500 | `INTERNAL` |
 
-An unavailable LLM is not an error.
+An unavailable LLM is not an error: the upload succeeds with `ai.status` `unavailable`.
 
 ## CORS
 

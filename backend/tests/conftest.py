@@ -32,6 +32,7 @@ def database_url() -> str:
 
 @pytest.fixture
 def api(database_url):
-    app = create_app(Settings(_env_file=None, database_url=database_url))
+    # No key, even if the shell has one: tests never call the real model.
+    app = create_app(Settings(_env_file=None, database_url=database_url, groq_api_key=None))
     with TestClient(app, headers={"X-Owner-Token": new_token()}) as client:
         yield client

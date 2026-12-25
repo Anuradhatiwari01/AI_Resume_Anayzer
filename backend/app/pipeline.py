@@ -7,10 +7,11 @@ from app.extraction.experience import experience_years
 from app.extraction.sections import split_sections
 from app.extraction.skills import find_skills
 from app.jobs import JobFacts, analyze_job
+from app.llm.advisor import Advisor
 from app.matching.semantic import match_requirements, work_lines
 from app.matching.skills import match_skills
 from app.parsing import clean_text, extract_text
-from app.schemas import MatchedSkill, MissingSkill, Report, ResumeFacts, Skills
+from app.schemas import Ai, MatchedSkill, MissingSkill, Report, ResumeFacts, Skills
 from app.scoring.quality import run_checks
 from app.scoring.recommendations import recommend
 from app.scoring.score import SCORING_VERSION, job_parts, overall, quality_part
@@ -29,6 +30,7 @@ def analyze(
     file_name: str,
     job_description: str | None = None,
     job_title: str | None = None,
+    advisor: Advisor | None = None,
 ) -> Report:
     text = extract_text(content, file_name)
     sections = split_sections(text)
@@ -36,9 +38,20 @@ def analyze(
     facts = read_resume(text, sections, now.date())
     quality, checks = run_checks(text, sections)
 
-    job = analyze_job(clean_text(job_description)) if job_description else JobFacts()
+    job_text = clean_text(job_description or "")
+    job = analyze_job(job_text) if job_text else JobFacts()
     required = match_skills(job.required, text, sections)
     preferred = match_skills(job.preferred, text, sections)
+    # The model is called now, so that it runs while the lines are compared by meaning.
+    review = None
+    if advisor:
+        review = advisor.start(
+            text,
+            job_text,
+            facts.skills,
+            [*job.required, *job.preferred],
+            [*required[1], *preferred[1]],
+        )
 
     parts = [quality_part(quality, sum(check.passed for check in checks), len(checks))]
     warnings = []
@@ -66,6 +79,7 @@ def analyze(
         is_job_match and bool(job.min_years) and ((facts.experience_years or 0) < job.min_years)
     )
     importances = (("required", required), ("preferred", preferred))
+    ai, advice, ai_warnings = review() if review else (Ai(), [], [])
     return Report(
         id=uuid.uuid4(),
         created_at=now,
@@ -88,8 +102,9 @@ def analyze(
             ],
         ),
         checks=checks,
-        recommendations=recommend(required[1], preferred[1], checks, years_short),
-        warnings=warnings,
+        recommendations=recommend(required[1], preferred[1], checks, years_short) + advice,
+        warnings=warnings + ai_warnings,
         resume=facts,
         semantic_status=semantic_status,
+        ai=ai,
     )

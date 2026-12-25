@@ -21,7 +21,7 @@ PostgreSQL, changed only through Alembic migrations (LF line endings). No files 
 Indexes:
 
 - `(owner_hash, created_at desc)` for history.
-- Unique `(owner_hash, input_hash)`, for reuse. Saving replaces an expired row, or a report made without the embedding model.
+- Unique `(owner_hash, input_hash)`, for reuse. Saving replaces an expired row, or a report made without the embedding model or the LLM.
 - `(expires_at)` for cleanup.
 
 ## llm_usage
@@ -33,7 +33,7 @@ Added in Phase 6.
 | `day` | date | primary key (UTC) |
 | `requests` | integer | not null, default 0 |
 
-Holds the daily LLM budget so a server restart does not reset it.
+Holds the daily LLM budget so a server restart does not reset it. Every request sent counts, a retry included. One small row a day, so old rows are kept.
 
 ## Why one JSON column
 

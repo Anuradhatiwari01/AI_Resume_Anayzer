@@ -5,7 +5,9 @@ upload -> validate -> extract text -> clean -> sections -> resume facts
                                                              |
 job description -> job facts ---------------------------------+
                                                              v
-                            LLM (optional) -> match -> score -> recommend -> save
+                                          match -> score -> recommend -> save
+                                                             ^
+                    LLM (optional), runs alongside: notes and advice only
 ```
 
 ## Stages
@@ -18,19 +20,33 @@ job description -> job facts ---------------------------------+
 | 4 | Sections | Match headings and their aliases | Warning, treat as one block |
 | 5 | Resume facts | Contact by pattern; skills from dictionary; date ranges to total years, overlaps merged; degrees | Missing values stay empty, never guessed |
 | 6 | Job facts | Split required and preferred; skills; minimum years; lines that describe duties | No job text: skip 6 and matching |
-| 7 | LLM | One call, see below | `ai.status = unavailable`, continue |
+| 7 | LLM | One call in the background, see below. Its reply joins the report at the end | `ai.status = unavailable`, continue |
 | 8 | Match | Skills: exact, alias or implied (PostgreSQL proves SQL). Duties: by meaning | Model unavailable: skills only, with a warning |
 | 9 | Score | Weighted parts, see below | |
-| 10 | Recommend | Rules from failed checks and missing skills, plus LLM suggestions marked as AI | |
+| 10 | Recommend | Rules from failed checks and missing skills, then LLM suggestions marked as AI | |
 | 11 | Save | Report only; file and text are discarded | `INTERNAL` |
 
 ## The LLM call
 
-- **Input:** redacted resume text and job text, trimmed to fit the token limit (the report warns if trimmed).
-- **Output (fixed JSON schema):** extra resume skills, extra required and preferred job skills, short summary, suggestions.
-- **Grounding:** an extra skill is kept only if it literally appears in the source text.
-- **Settings:** temperature 0, 20 s timeout, one retry.
-- **Never:** it does not output a score.
+- **Redaction first:** the lines above the first heading (name, address, contact), personal detail and reference sections, emails, phone numbers, links and the name are removed. This is best effort.
+- **Input:** JSON holding the redacted resume (up to 8,000 characters), the job text (up to 4,000) and the skills the rules found missing. The report warns if text was cut.
+- **Output (fixed JSON schema, no score field):** skills in the resume and the job, missing skills the resume shows in other words, a summary and up to 5 suggestions.
+- **Settings:** `openai/gpt-oss-120b`, temperature 0, 8 s a try, 15 s in all, one retry. No retry after a rate limit or a refused key.
+- **Budget:** every try takes one request from `llm_usage` (`LLM_DAILY_LIMIT`, 90 a day, UTC).
+- **Never:** it does not output or change a score.
+
+### What is believed from the reply
+
+The resume and job text are untrusted, so the reply is too.
+
+| Part | Kept when |
+|---|---|
+| Extra skill | The name is written in the text that was sent, is not already counted, and is not a phrase like "2+ years" |
+| Skill in other words | It was missing, and the quoted line really is a resume line of 4 words or more |
+| Suggestion | It names no skill the resume lacks, no number of years and no link |
+| Summary | It names no skill the resume lacks, unless a quoted line backs it, and has no link. Kept whole or dropped |
+
+A skill is shown by the resume when the rules found it, or a tool there proves it (PostgreSQL proves SQL).
 
 ## Limits from the Phase 0 tests
 
@@ -76,8 +92,8 @@ This is **not** a real ATS result. No standard ATS score exists, so the app call
 
 ## Caching
 
-The same owner sending the same file, job description, job title and scoring version gets the stored report back without re-reading it. A report made while the embedding model was unavailable is replaced, not reused, and keeps its address. Phase 6 does the same for the LLM. A cached report keeps its original years of experience, even if a current job has since grown longer.
+The same owner sending the same file, job description, job title and scoring version gets the stored report back without re-reading it. A report made while the embedding model or the LLM was unavailable is replaced, not reused, and keeps its address. So is one made while AI advice was off, once it is on. A cached report keeps its original years of experience, even if a current job has since grown longer.
 
 ## Known limits
 
-Two-column PDFs can be read out of order. Text inside Word text boxes is not read. Scanned images cannot be read. Skills missing from the dictionary are found only with the LLM. Matching by meaning can be fooled by a shared word, such as sales "accounts" and user "accounts".
+Two-column PDFs can be read out of order. Text inside Word text boxes is not read. Scanned images cannot be read. Skills missing from the dictionary are shown only by the LLM, and are not scored. Matching by meaning can be fooled by a shared word, such as sales "accounts" and user "accounts".

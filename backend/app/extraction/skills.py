@@ -42,6 +42,11 @@ def find_skills(text: str, skills_section: str = "") -> list[str]:
     ]
 
 
+def mentions(text: str, term: str) -> bool:
+    """Whether the term is written in the text as a whole word, in any case."""
+    return bool(_pattern(term, re.IGNORECASE).search(text))
+
+
 def remove_skills(text: str) -> str:
     """The text without the names of dictionary skills."""
     for _, anywhere, strict in _dictionary():

@@ -46,7 +46,33 @@ class Recommendation(BaseModel):
     priority: Literal["high", "medium", "low"]
     message: str
     reason: str
-    source: Literal["rule"]
+    source: Literal["rule", "ai"]
+
+
+class AiJobSkill(BaseModel):
+    name: str
+    importance: Literal["required", "preferred"]
+    in_resume: bool
+
+
+class AiShownSkill(BaseModel):
+    """A missing skill that a resume line may show in other words."""
+
+    name: str
+    evidence: str
+
+
+class Ai(BaseModel):
+    """What the language model added. None of it changes the score."""
+
+    model_config = ConfigDict(json_schema_serialization_defaults_required=True)
+
+    # "unavailable": the call failed or the budget was used up. "off": no call was made.
+    status: Literal["ok", "unavailable", "off"] = "off"
+    summary: str | None = None
+    resume_skills: list[str] = []
+    job_skills: list[AiJobSkill] = []
+    shown_skills: list[AiShownSkill] = []
 
 
 class ResumeFacts(BaseModel):
@@ -76,6 +102,7 @@ class Report(BaseModel):
     # "unavailable": the model failed, so this report is made again on the next upload.
     # Reports saved before meaning was matched have no value.
     semantic_status: Literal["ok", "unavailable", "not_used"] = "not_used"
+    ai: Ai = Ai()
 
 
 class ReportSummary(BaseModel):

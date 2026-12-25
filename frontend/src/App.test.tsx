@@ -78,7 +78,21 @@ test("shows the report after a successful upload", async () => {
           reason: "The job requires Docker.",
           source: "rule",
         },
+        {
+          id: "ai:1",
+          priority: "low",
+          message: "Say how many orders you handled.",
+          reason: "Numbers show scale.",
+          source: "ai",
+        },
       ],
+      ai: {
+        status: "ok",
+        summary: "A backend developer.",
+        resume_skills: ["Temporal"],
+        job_skills: [{ name: "ClickHouse", importance: "required", in_resume: false }],
+        shown_skills: [{ name: "REST APIs", evidence: "Built HTTP endpoints" }],
+      },
       warnings: ["Matching by meaning was unavailable."],
       resume: { skills: ["Python"], experience_years: 2, degrees: [] },
     },
@@ -99,6 +113,40 @@ test("shows the report after a successful upload", async () => {
   expect(screen.getByText("If you have used Docker, show where.")).toBeInTheDocument();
   expect(screen.getByText("Python")).toBeInTheDocument();
   expect(screen.getByText("2 years")).toBeInTheDocument();
+  expect(screen.getByText("Say how many orders you handled.")).toHaveTextContent("AI");
+  expect(screen.getByText("A backend developer.")).toBeInTheDocument();
+  expect(screen.getByText("ClickHouse")).toHaveTextContent("not found");
+  expect(screen.getByText("Built HTTP endpoints", { exact: false })).toHaveTextContent("REST APIs");
+  expect(screen.getByText("Temporal")).toBeInTheDocument();
+});
+
+test("says when the report has no AI advice because the model was unavailable", async () => {
+  respond(
+    {
+      id: "one",
+      file_name: "resume.pdf",
+      score_type: "resume_quality",
+      overall_score: 90,
+      components: [],
+      skills: { matched: [], missing: [] },
+      checks: [],
+      recommendations: [],
+      warnings: [],
+      resume: { skills: [], experience_years: null, degrees: [] },
+      ai: {
+        status: "unavailable",
+        summary: null,
+        resume_skills: [],
+        job_skills: [],
+        shown_skills: [],
+      },
+    },
+    200,
+  );
+
+  show("/reports/one");
+
+  expect(await screen.findByText(/AI advice was not available/)).toBeInTheDocument();
 });
 
 test("shows the server's message and allows another try", async () => {
