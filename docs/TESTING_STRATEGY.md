@@ -30,6 +30,8 @@ Security: oversized file, wrong signature, DOCX zip bomb, other owner's report, 
 
 At least 10 resume and job pairs, each labelled strong, medium or weak by hand before running. Required: strong > medium > weak for the same job. Keep a few pairs aside and do not tune on them.
 
+`semantic_pairs.json` holds job and resume lines labelled as matching or unrelated, also with a held-out half. Add new pairs with their label before measuring them. These tests use the real model, about 70 MB, downloaded once.
+
 ## CI
 
 On each pull request: ruff, pytest with Postgres, ESLint, type check, Vitest, build. Playwright runs from Phase 7.

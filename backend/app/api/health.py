@@ -5,6 +5,8 @@ import psycopg
 from fastapi import APIRouter, Request
 from pydantic import BaseModel
 
+from app.matching.semantic import ModelStatus, model_status
+
 logger = logging.getLogger(__name__)
 router = APIRouter()
 
@@ -14,6 +16,7 @@ DatabaseStatus = Literal["ok", "unavailable", "not_configured"]
 class Health(BaseModel):
     status: Literal["ok"]
     database: DatabaseStatus
+    model: ModelStatus
 
 
 def database_status(url: str | None) -> DatabaseStatus:
@@ -31,4 +34,8 @@ def database_status(url: str | None) -> DatabaseStatus:
 
 @router.get("/health")
 def health(request: Request) -> Health:
-    return Health(status="ok", database=database_status(request.app.state.settings.database_url))
+    return Health(
+        status="ok",
+        database=database_status(request.app.state.settings.database_url),
+        model=model_status(),
+    )

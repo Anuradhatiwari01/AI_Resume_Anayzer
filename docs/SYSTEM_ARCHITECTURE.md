@@ -56,7 +56,7 @@ Dependencies point one way: `api → pipeline → domain modules`. This keeps th
 
 The analysis runs **inside the upload request** and returns the finished report. It should take seconds, so a job queue is not justified. If measured time passes 30 s, revisit (see [Decisions](DECISIONS.md)).
 
-The work is CPU-bound, so the route is a plain `def` function. FastAPI then runs it in a thread and other requests are not blocked. Only one analysis runs at a time to stay inside the memory limit.
+The work is CPU-bound, so the route is a plain `def` function. FastAPI then runs it in a thread and other requests are not blocked. The embedding model handles one analysis at a time to stay inside the memory limit.
 
 ## Ownership without login
 

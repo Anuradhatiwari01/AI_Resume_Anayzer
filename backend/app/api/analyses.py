@@ -69,11 +69,14 @@ def create_analysis(
     # One byte over the limit is enough to know the file is too large.
     content = file.file.read(MAX_BYTES + 1)
     input_hash = _input_hash(content, description, title)
-    if saved := repository.find_by_input(session, owner, input_hash):
+    saved = repository.find_by_input(session, owner, input_hash)
+    if saved and saved.semantic_status != "unavailable":
         response.status_code = 200
         return saved
 
     report = analyze(content, file.filename or "", description, title)
+    if saved:
+        report.id = saved.id  # the incomplete report is replaced, so links to it still work
     repository.save(session, report, owner, input_hash)
     return report
 

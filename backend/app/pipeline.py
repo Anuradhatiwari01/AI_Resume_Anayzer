@@ -7,6 +7,7 @@ from app.extraction.experience import experience_years
 from app.extraction.sections import split_sections
 from app.extraction.skills import find_skills
 from app.jobs import JobFacts, analyze_job
+from app.matching.semantic import match_requirements, work_lines
 from app.matching.skills import match_skills
 from app.parsing import clean_text, extract_text
 from app.schemas import MatchedSkill, MissingSkill, Report, ResumeFacts, Skills
@@ -43,8 +44,18 @@ def analyze(
     warnings = []
     # Years alone say too little to call the result a job match.
     is_job_match = bool(job.required or job.preferred)
+    semantic_status = "not_used"
     if is_job_match:
-        parts = job_parts(job, required, preferred, facts.experience_years) + parts
+        matches = None
+        if job.requirements:
+            matches = match_requirements(job.requirements, work_lines(text, sections))
+            semantic_status = "ok" if matches is not None else "unavailable"
+        if semantic_status == "unavailable":
+            warnings.append(
+                "Matching by meaning was unavailable, so relevant experience is not scored. "
+                "Upload again later for the full report."
+            )
+        parts = job_parts(job, required, preferred, facts.experience_years, matches) + parts
     elif job_description:
         warnings.append(
             "No known skills were found in the job description, so only resume quality is scored."
@@ -80,4 +91,5 @@ def analyze(
         recommendations=recommend(required[1], preferred[1], checks, years_short),
         warnings=warnings,
         resume=facts,
+        semantic_status=semantic_status,
     )

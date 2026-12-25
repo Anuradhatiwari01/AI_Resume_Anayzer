@@ -13,7 +13,9 @@ def test_health_without_database():
     response = client(None).get("/api/v1/health")
 
     assert response.status_code == 200
-    assert response.json() == {"status": "ok", "database": "not_configured"}
+    body = response.json()
+    assert (body["status"], body["database"]) == ("ok", "not_configured")
+    assert body["model"] in ("loaded", "not_loaded")
 
 
 def test_health_reports_unreachable_database():

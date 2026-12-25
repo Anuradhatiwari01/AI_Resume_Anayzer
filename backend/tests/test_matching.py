@@ -38,19 +38,22 @@ def test_years_of_the_company_are_not_a_requirement():
 
 @pytest.mark.parametrize("job", JOBS, ids=[job["name"] for job in JOBS])
 def test_strong_medium_and_weak_rank_in_order(job):
-    strong, medium, weak = (report_for(job, level).overall_score for level in
-                            ("strong", "medium", "weak"))  # fmt: skip
+    reports = [report_for(job, level) for level in ("strong", "medium", "weak")]
+    strong, medium, weak = (report.overall_score for report in reports)
 
+    assert all(report.semantic_status != "unavailable" for report in reports)
     assert strong > medium > weak
 
 
 def test_every_part_is_explained_and_weights_fill_the_total():
-    report = report_for(BACKEND, "medium")
+    duty = "\n- Build internal tools for the support team"
+    report = report_for({**BACKEND, "description": BACKEND["description"] + duty}, "medium")
 
     assert report.score_type == "job_match"
     assert {part.key for part in report.components} == {
         "required_skills",
         "preferred_skills",
+        "relevant_experience",
         "years",
         "resume_quality",
     }

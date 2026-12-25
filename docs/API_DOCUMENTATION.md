@@ -2,7 +2,7 @@
 
 Base path `/api/v1`. The exact source is `frontend/openapi.json`, exported from FastAPI; the frontend types are generated from it.
 
-**Built so far (Phase 4):** every endpoint below. The report has no `ai` field yet (Phase 6).
+**Built so far (Phase 5):** every endpoint below. The report has no `ai` field yet (Phase 6).
 
 All `analyses` requests need the header `X-Owner-Token` (32 random bytes, URL-safe).
 
@@ -10,7 +10,7 @@ All `analyses` requests need the header `X-Owner-Token` (32 random bytes, URL-sa
 
 | Method and path | Purpose | Success |
 |---|---|---|
-| `GET /health` | Server and database status: `{"status":"ok","database":"ok"}` (`unavailable`, `not_configured`); model status comes in Phase 5 | 200 |
+| `GET /health` | Server, database and model status: `{"status":"ok","database":"ok","model":"loaded"}`. Database can also be `unavailable` or `not_configured`; model `not_loaded` or `unavailable` | 200 |
 | `POST /analyses` | Upload and analyze | 201, or 200 for a cached report |
 | `GET /analyses?limit=20` | Own reports, newest first | 200 |
 | `GET /analyses/{id}` | One report | 200 |
@@ -35,7 +35,7 @@ All `analyses` requests need the header `X-Owner-Token` (32 random bytes, URL-sa
   "file_name": "resume.pdf",
   "job_title": "Backend Developer",
   "score_type": "job_match",
-  "scoring_version": "1",
+  "scoring_version": "3",
   "overall_score": 68,
   "components": [
     {
@@ -55,11 +55,14 @@ All `analyses` requests need the header `X-Owner-Token` (32 random bytes, URL-sa
   "recommendations": [{ "id": "r1", "priority": "high", "message": "...", "reason": "...", "source": "rule" }],
   "ai": { "status": "ok", "summary": "..." },
   "warnings": [],
-  "resume": { "skills": ["Python"], "experience_years": 2.0, "degrees": [] }
+  "resume": { "skills": ["Python"], "experience_years": 2.0, "degrees": [] },
+  "semantic_status": "ok"
 }
 ```
 
 `match_type` is `exact`, `alias` or `implied` (a specific tool proves the general skill).
+
+`semantic_status` is `ok`, `not_used` (no job match, or the job lists no duties) or `unavailable` (the model failed: there is a warning, and the next identical upload replaces the report).
 
 The numbers above only illustrate the shape. `source` is `rule` or `ai`. When `ai.status` is `unavailable`, `summary` is `null`.
 

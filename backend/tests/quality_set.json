@@ -21,6 +21,13 @@
       "strong": ["Experience", "Data Analyst, 2022 - 2025", "- Built 15 dashboards in Power BI and Tableau for data visualization", "- Automated reports with Python and SQL", "Skills", "SQL, Excel, Python, Data Visualization, Power BI, Tableau"],
       "medium": ["Experience", "Operations Associate, 2024 - 2025", "- Tracked stock for 3 warehouses", "Skills", "Excel, SQL"],
       "weak": ["Experience", "Graphic Designer, 2022 - 2025", "- Designed 30 posters", "Skills", "Figma"]
+    },
+    {
+      "name": "api-duties",
+      "description": "Backend Developer\nResponsibilities:\n- Develop web services for mobile apps\n- Design relational database tables\n- Make slow pages load faster\nRequired: Python, SQL.",
+      "strong": ["Experience", "Software Engineer, 2022 - 2025", "- Built HTTP endpoints that our Android and iOS clients call", "- Modelled the tables and keys of an order database", "- Cut page load time from 4 seconds to 1 second", "Skills", "Python, SQL"],
+      "medium": ["Experience", "Junior Developer, 2024 - 2025", "- Cut page load time of the school website from 5 seconds to 2 seconds", "- Wrote user guides for 3 tools", "Skills", "Python"],
+      "weak": ["Experience", "Shop Assistant, 2023 - 2025", "- Served 80 customers a day at the counter", "Skills", "Excel"]
     }
   ],
   "held_out": [
@@ -30,6 +37,13 @@
       "strong": ["Experience", "DevOps Engineer, 2021 - 2025", "- Ran 40 services on Kubernetes and Docker on AWS", "- Wrote Terraform and CI/CD pipelines in Jenkins on Linux", "Skills", "Linux, Docker, Kubernetes, Terraform, AWS, Jenkins"],
       "medium": ["Experience", "Support Engineer, 2023 - 2025", "- Managed 25 Linux servers and wrote Docker files", "Skills", "Linux, Docker"],
       "weak": ["Experience", "Teacher, 2019 - 2025", "- Taught 120 students", "Skills", "Leadership"]
+    },
+    {
+      "name": "analyst-duties",
+      "description": "Business Analyst\nWhat you will do:\n- Study customer data to find trends\n- Create dashboards for managers\n- Present findings to leadership\nMust have: SQL, Excel.",
+      "strong": ["Experience", "Analyst, 2022 - 2025", "- Studied purchase records and found why customers stopped buying", "- Built weekly sales dashboards used by 12 managers", "- Presented results to the directors every quarter", "Skills", "SQL, Excel"],
+      "medium": ["Experience", "Office Assistant, 2023 - 2025", "- Made monthly sales charts for the branch manager", "- Booked travel for 10 staff", "Skills", "Excel"],
+      "weak": ["Experience", "Dance Instructor, 2021 - 2025", "- Trained 40 children for stage shows", "Skills", "Choreography"]
     }
   ]
 }

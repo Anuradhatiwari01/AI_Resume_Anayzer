@@ -2,11 +2,16 @@ from app.jobs import JobFacts
 from app.matching.skills import Match
 from app.schemas import Component
 
-SCORING_VERSION = "2"
+SCORING_VERSION = "3"
 
-# Relevant experience (25) is added with semantic matching. Parts that do not
-# apply are left out and the others are scaled up.
-WEIGHTS = {"required_skills": 40, "resume_quality": 15, "preferred_skills": 10, "years": 10}
+# Parts that do not apply are left out and the others are scaled up.
+WEIGHTS = {
+    "required_skills": 40,
+    "relevant_experience": 25,
+    "resume_quality": 15,
+    "preferred_skills": 10,
+    "years": 10,
+}
 
 
 def _skill_part(
@@ -34,15 +39,32 @@ def quality_part(score: int, passed: int, total: int) -> Component:
     )
 
 
+def _experience_part(matches: list[tuple[str, str | None]]) -> Component:
+    found = [(requirement, line) for requirement, line in matches if line]
+    return Component(
+        key="relevant_experience",
+        label="Relevant experience",
+        score=round(100 * len(found) / len(matches)),
+        weight=WEIGHTS["relevant_experience"],
+        explanation=(
+            f"{len(found)} of {len(matches)} job requirements have a similar line in your resume"
+        ),
+        evidence=[f"{requirement} → {line}" for requirement, line in found],
+    )
+
+
 def job_parts(
     job: JobFacts,
     required: tuple[list[Match], list[str]],
     preferred: tuple[list[Match], list[str]],
     experience_years: float | None,
+    matches: list[tuple[str, str | None]] | None,
 ) -> list[Component]:
     parts = []
     if job.required:
         parts.append(_skill_part("required_skills", "Required skills", *required, "required"))
+    if matches:
+        parts.append(_experience_part(matches))
     if job.preferred:
         parts.append(_skill_part("preferred_skills", "Preferred skills", *preferred, "preferred"))
     if job.min_years:

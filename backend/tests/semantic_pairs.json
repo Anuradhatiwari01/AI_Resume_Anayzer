@@ -1,0 +1,79 @@
+{
+  "note": "Made-up [job requirement, resume line] pairs, each labelled by hand before its similarity was measured. The harder pairs, which share words but not meaning, were added after a browser check found a wrong match. The cut-off is set on 'tune' only. Do not tune on 'held_out'.",
+  "tune": {
+    "match": [
+      ["Experience building REST APIs", "Developed HTTP web services used by mobile clients"],
+      ["Deploy applications to the cloud", "Shipped our backend to AWS and kept it running"],
+      ["Write automated tests for your code", "Added unit and integration checks that run on every commit"],
+      ["Design relational database schemas", "Modelled the tables and keys for an order system in PostgreSQL"],
+      ["Create dashboards to report business metrics", "Built weekly sales charts that managers used to plan stock"],
+      ["Build responsive user interfaces", "Made web pages that work well on phones and laptops"],
+      ["Improve application performance", "Cut page load time from 4 seconds to 1 second"],
+      ["Mentor junior developers", "Guided 3 new interns through their first code reviews"],
+      ["Manage continuous integration and delivery pipelines", "Automated builds and releases with GitHub Actions"],
+      ["Analyse customer data to find trends", "Studied purchase records and found why users stopped buying"],
+      ["Develop web services for internal users", "Built REST APIs with FastAPI used by 4 internal teams"],
+      ["Make our systems respond faster", "Cut average response time from 900 ms to 250 ms"],
+      ["Handle customer complaints by phone and email", "Answered 60 support tickets a day and calmed upset buyers"],
+      ["Plan and run social media campaigns", "Grew the brand's Instagram page from 2,000 to 15,000 followers"],
+      ["Keep accurate financial records", "Prepared monthly accounts and reconciled bank statements"],
+      ["Lead a sales team", "Managed 6 sales executives and beat the yearly target"],
+      ["Teach mathematics to school students", "Gave algebra lessons to classes 9 and 10"],
+      ["Find and fix defects in production", "Debugged live incidents and shipped the fixes the same day"]
+    ],
+    "unrelated": [
+      ["Experience building REST APIs", "Organised the college cultural festival"],
+      ["Deploy applications to the cloud", "Designed posters and banners for a music event"],
+      ["Write automated tests for your code", "Sold insurance plans to walk-in customers"],
+      ["Design relational database schemas", "Taught English to 120 school students"],
+      ["Create dashboards to report business metrics", "Repaired laptops and installed operating systems"],
+      ["Build responsive user interfaces", "Met monthly sales targets and handled 40 client accounts"],
+      ["Improve application performance", "Volunteered at a blood donation camp"],
+      ["Mentor junior developers", "Recorded 200 water samples in a chemistry lab"],
+      ["Manage continuous integration and delivery pipelines", "Prepared invoices and kept the petty cash book"],
+      ["Analyse customer data to find trends", "Played cricket for the district team"],
+      ["Run a mobile sales team across three cities", "Built REST APIs with FastAPI used by 4 internal teams"],
+      ["Lead the kitchen team during busy service hours", "Kept a payment service running with 99.9 percent uptime"],
+      ["Manage store inventory and suppliers", "Wrote a Python package that manages database connections"],
+      ["Drive delivery vehicles safely", "Set up continuous delivery for 5 web projects"],
+      ["Care for patients on the ward", "Cared for code quality by adding linting to every project"],
+      ["Negotiate contracts with clients", "Developed an HTTP client library in Java"],
+      ["Teach mathematics to school students", "Built a website where students can book library seats"],
+      ["Design clothing for the summer collection", "Designed a PostgreSQL schema for order data"],
+      ["Build web applications with React", "Managed a store team of 12 and opened 2 new branches"],
+      ["Write automated tests for your code", "Wrote articles about local politics for a newspaper"]
+    ]
+  },
+  "held_out": {
+    "match": [
+      ["Maintain Linux servers", "Looked after 25 Ubuntu machines and applied security patches"],
+      ["Train machine learning models", "Fitted a classifier that predicts which loans will default"],
+      ["Collaborate with designers and product managers", "Worked closely with the UX and product team to plan features"],
+      ["Secure user authentication", "Added login with hashed passwords and session tokens"],
+      ["Document APIs for other teams", "Wrote the reference guide that partner developers use for our endpoints"],
+      ["Develop Android applications", "Published a Kotlin app on the Play Store with 500 downloads"],
+      ["Build data pipelines", "Moved 2 million rows a day from the shop database into BigQuery"],
+      ["Recruit and interview candidates", "Hired 25 engineers and ran the first round of interviews"],
+      ["Create engaging content for our blog", "Wrote 40 articles that brought 10,000 readers a month"],
+      ["Monitor systems and respond to incidents", "Set up alerts and handled on-call outages for 8 services"],
+      ["Prepare lesson plans", "Planned weekly science classes for 35 pupils"],
+      ["Reduce cloud costs", "Lowered the monthly AWS bill by 30 percent"]
+    ],
+    "unrelated": [
+      ["Maintain Linux servers", "Anchored the annual day function"],
+      ["Train machine learning models", "Served customers at a coffee shop counter"],
+      ["Collaborate with designers and product managers", "Scored 92 percent in the class 12 board exam"],
+      ["Secure user authentication", "Planned the seating and catering for a wedding"],
+      ["Document APIs for other teams", "Completed a six week course in classical dance"],
+      ["Develop Android applications", "Counted stock in the warehouse every evening"],
+      ["Operate heavy machinery on site", "Trained machine learning models on site traffic data"],
+      ["Recruit and interview candidates", "Built a chat application with WebSockets"],
+      ["Prepare lesson plans", "Wrote deployment plans for a Kubernetes migration"],
+      ["Clean and maintain hotel rooms", "Cleaned and merged messy CSV files with pandas"],
+      ["Monitor systems and respond to incidents", "Answered phone calls at the front desk of a clinic"],
+      ["Manage relationships with key accounts", "Added user accounts and roles to an admin panel"],
+      ["Build data pipelines", "Laid water pipes in 14 new houses"],
+      ["Plan the marketing budget", "Planned database indexes that halved query time"]
+    ]
+  }
+}

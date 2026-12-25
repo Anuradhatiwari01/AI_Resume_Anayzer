@@ -7,3 +7,4 @@ python-docx==1.2.0
 python-multipart==0.0.37
 sqlalchemy==2.1.10
 alembic==1.20.1
+fastembed==0.10.0

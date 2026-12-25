@@ -539,12 +539,22 @@
               "not_configured"
             ],
             "title": "Database"
+          },
+          "model": {
+            "type": "string",
+            "enum": [
+              "loaded",
+              "not_loaded",
+              "unavailable"
+            ],
+            "title": "Model"
           }
         },
         "type": "object",
         "required": [
           "status",
-          "database"
+          "database",
+          "model"
         ],
         "title": "Health"
       },
@@ -724,6 +734,16 @@
           },
           "resume": {
             "$ref": "#/components/schemas/ResumeFacts"
+          },
+          "semantic_status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "unavailable",
+              "not_used"
+            ],
+            "title": "Semantic Status",
+            "default": "not_used"
           }
         },
         "type": "object",
@@ -740,7 +760,8 @@
           "checks",
           "recommendations",
           "warnings",
-          "resume"
+          "resume",
+          "semantic_status"
         ],
         "title": "Report"
       },

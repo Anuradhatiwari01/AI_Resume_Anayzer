@@ -1,7 +1,7 @@
 import re
 from dataclasses import dataclass, field
 
-from app.extraction.skills import find_skills
+from app.extraction.skills import find_skills, remove_skills
 
 PREFERRED = re.compile(
     r"\b(?:preferred|nice[ -]to[ -]have|good[ -]to[ -]have|bonus|desirable|optional|a plus)\b",
@@ -15,6 +15,18 @@ REQUIRED = re.compile(
 YEARS = re.compile(
     r"(\d{1,2}(?:\.\d)?)\s*(?:\+|(?:-|–|to)\s*\d{1,2}\s*\+?)?\s*(?:years?|yrs?)\b", re.IGNORECASE
 )
+# Lines about the employer, not about the person wanted.
+ABOUT_EMPLOYER = re.compile(
+    r"\b(?:we(?: are|'re)(?! (?:looking|seeking|hiring))|we offer|about us|our (?:company|mission)"
+    r"|founded|benefits|perks|salary|equal opportunity|apply (?:now|today|here|by|online))\b",
+    re.IGNORECASE,
+)
+# Words left over when a line only asks for skills.
+FILLER = set(
+    "an and at of in or the to we you is with have need experience work "
+    "skills knowledge strong good using required must".split()
+)
+MAX_REQUIREMENTS = 10
 
 
 @dataclass
@@ -22,6 +34,26 @@ class JobFacts:
     required: list[str] = field(default_factory=list)
     preferred: list[str] = field(default_factory=list)
     min_years: float | None = None
+    requirements: list[str] = field(default_factory=list)
+
+
+def _requirement(segment: str, is_list_item: bool) -> str | None:
+    """The part of a line that describes work to be done, if any.
+
+    Lines that only name skills or ask for years are left out: those have their own score parts.
+    """
+    label, colon, rest = segment.partition(":")
+    if colon and (REQUIRED.search(label) or PREFERRED.search(label)):
+        segment = rest.strip()
+    if segment.endswith(":") or ABOUT_EMPLOYER.search(segment) or YEARS.search(segment):
+        return None
+    without_skills = remove_skills(segment)
+    if not is_list_item and without_skills == segment:
+        # Most likely a heading or a job title.
+        if len(segment.split()) <= (3 if segment.endswith(".") else 5):
+            return None
+    words = re.findall(r"[a-z]\w+", without_skills.lower())
+    return segment if len([word for word in words if word not in FILLER]) >= 2 else None
 
 
 def _is_heading(segment: str) -> bool:
@@ -33,10 +65,12 @@ def analyze_job(text: str) -> JobFacts:
     required: dict[str, None] = {}
     preferred: dict[str, None] = {}
     years: list[float] = []
+    requirements: dict[str, None] = {}
     under_preferred = False
 
     # Lines and sentences. A dot inside "Node.js" does not end a sentence.
-    for segment in (s.strip(" •*-\t") for s in re.split(r"\n|(?<=[.;!?])\s+", text)):
+    for line in re.split(r"\n|(?<=[.;!?])\s+", text):
+        segment = line.strip(" •*-\t")
         if not segment:
             continue
         is_preferred = bool(PREFERRED.search(segment))
@@ -52,6 +86,10 @@ def analyze_job(text: str) -> JobFacts:
         target = preferred if optional else required
         target.update(dict.fromkeys(find_skills(segment, listed)))
 
+        is_list_item = line.lstrip().startswith(("-", "•", "*"))
+        if not optional and (wanted := _requirement(segment, is_list_item)):
+            requirements[wanted] = None
+
         if not optional and ("+" in segment or "experience" in segment.lower()):
             years.extend(float(match) for match in YEARS.findall(segment))
 
@@ -59,4 +97,5 @@ def analyze_job(text: str) -> JobFacts:
         required=list(required),
         preferred=[skill for skill in preferred if skill not in required],
         min_years=max(years, default=None),
+        requirements=list(requirements)[:MAX_REQUIREMENTS],
     )

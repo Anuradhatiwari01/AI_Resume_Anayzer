@@ -52,6 +52,14 @@ test("shows the report after a successful upload", async () => {
           evidence: ["Python: Built APIs"],
         },
         {
+          key: "relevant_experience",
+          label: "Relevant experience",
+          score: 50,
+          weight: 25,
+          explanation: "1 of 2 job requirements have a similar line in your resume",
+          evidence: ["Build web services → Developed HTTP endpoints"],
+        },
+        {
           key: "resume_quality",
           label: "Resume quality",
           score: 90,
@@ -71,7 +79,7 @@ test("shows the report after a successful upload", async () => {
           source: "rule",
         },
       ],
-      warnings: [],
+      warnings: ["Matching by meaning was unavailable."],
       resume: { skills: ["Python"], experience_years: 2, degrees: [] },
     },
     201,
@@ -84,6 +92,9 @@ test("shows the report after a successful upload", async () => {
   expect(screen.getByRole("heading", { name: "Job match" })).toBeInTheDocument();
   expect(screen.getByText("72")).toBeInTheDocument();
   expect(screen.getByText("3 of 5 required skills found")).toBeInTheDocument();
+  expect(screen.getByText("Relevant experience")).toBeInTheDocument();
+  expect(screen.getByText("Build web services → Developed HTTP endpoints")).toBeInTheDocument();
+  expect(screen.getByRole("status")).toHaveTextContent("Matching by meaning was unavailable.");
   expect(screen.getByRole("list", { name: "Missing skills" })).toHaveTextContent("Docker");
   expect(screen.getByText("If you have used Docker, show where.")).toBeInTheDocument();
   expect(screen.getByText("Python")).toBeInTheDocument();
