@@ -27,7 +27,7 @@ backend/
     scoring/      scores and rule-based recommendations
     llm/          redaction, prompt, client, response checking
     db/           models, session, queries
-    data/         skills.yaml
+    data/         skills.json
   migrations/
   tests/
 frontend/

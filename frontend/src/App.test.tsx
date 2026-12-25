@@ -31,6 +31,7 @@ test("shows the report after a successful upload", async () => {
       file_name: "resume.pdf",
       overall_score: 90,
       checks: [{ id: "email", passed: true, message: "Email address found." }],
+      resume: { skills: ["Python"], experience_years: 2, degrees: [] },
     },
     201,
   );
@@ -40,6 +41,8 @@ test("shows the report after a successful upload", async () => {
 
   expect(await screen.findByText("Email address found.")).toBeInTheDocument();
   expect(screen.getByText("90")).toBeInTheDocument();
+  expect(screen.getByText("Python")).toBeInTheDocument();
+  expect(screen.getByText("2 years")).toBeInTheDocument();
 });
 
 test("shows the server's message and allows another try", async () => {

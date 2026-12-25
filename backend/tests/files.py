@@ -28,12 +28,30 @@ def make_docx(lines: list[str] = LINES) -> bytes:
     return buffer.getvalue()
 
 
-def make_pdf(lines: list[str] = LINES, pages: int = 1) -> bytes:
-    """Build a small valid PDF with one line of text per entry."""
+def make_table_docx(rows: list[str] = LINES) -> bytes:
+    """A resume laid out entirely in a table, with the contact line in the header."""
+    document = Document()
+    document.sections[0].header.paragraphs[0].text = rows[1]
+    table = document.add_table(rows=0, cols=1)
+    for line in [rows[0], *rows[2:]]:
+        table.add_row().cells[0].text = line
+    buffer = io.BytesIO()
+    document.save(buffer)
+    return buffer.getvalue()
+
+
+def _column(lines: list[str], x: int) -> str:
     escaped = (line.replace("\\", "\\\\").replace("(", "\\(").replace(")", "\\)") for line in lines)
-    stream = (
-        "BT /F1 11 Tf 14 TL 50 780 Td " + " ".join(f"({line}) Tj T*" for line in escaped) + " ET"
+    return (
+        f"BT /F1 11 Tf 14 TL {x} 780 Td " + " ".join(f"({line}) Tj T*" for line in escaped) + " ET"
     )
+
+
+def make_pdf(lines: list[str] = LINES, pages: int = 1, right: list[str] | None = None) -> bytes:
+    """Build a small valid PDF with one line of text per entry."""
+    stream = _column(lines, 50)
+    if right:
+        stream += " " + _column(right, 340)
 
     page_ids = [4 + index * 2 for index in range(pages)]
     objects = [

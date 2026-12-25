@@ -237,6 +237,9 @@
             },
             "type": "array",
             "title": "Checks"
+          },
+          "resume": {
+            "$ref": "#/components/schemas/ResumeFacts"
           }
         },
         "type": "object",
@@ -247,9 +250,47 @@
           "score_type",
           "scoring_version",
           "overall_score",
-          "checks"
+          "checks",
+          "resume"
         ],
         "title": "Report"
+      },
+      "ResumeFacts": {
+        "properties": {
+          "skills": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Skills"
+          },
+          "experience_years": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Experience Years"
+          },
+          "degrees": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Degrees"
+          }
+        },
+        "type": "object",
+        "required": [
+          "skills",
+          "experience_years",
+          "degrees"
+        ],
+        "title": "ResumeFacts",
+        "description": "What was read from the resume. A missing value is left empty, never guessed."
       }
     }
   }
