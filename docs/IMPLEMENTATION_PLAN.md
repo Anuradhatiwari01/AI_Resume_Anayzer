@@ -4,7 +4,7 @@ One branch and one pull request per phase. A phase starts only when the one befo
 
 | Phase | Name | Needs | Status |
 |---|---|---|---|
-| 0 | Foundations and risk checks | Plan approved | Not started |
+| 0 | Foundations and risk checks | Plan approved | In progress |
 | 1 | End-to-end skeleton | 0 | Not started |
 | 2 | Parsing and extraction | 1 | Not started |
 | 3 | Job analysis, matching, scoring | 2 | Not started |
@@ -25,6 +25,8 @@ One branch and one pull request per phase. A phase starts only when the one befo
 - **Spike B:** one Groq structured-output call with a made-up resume; record tokens and time.
 
 **Done:** CI passes; both spike results are written in [Decisions](DECISIONS.md).
+
+**Left:** run the database locally; spike A in Docker; spike B; first CI run (needs a push).
 
 ## Phase 1: End-to-end skeleton
 

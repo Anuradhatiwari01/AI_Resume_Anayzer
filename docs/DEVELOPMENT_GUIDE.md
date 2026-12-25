@@ -1,42 +1,101 @@
 # Development guide
 
-To run the current prototype, see the [README](../README.md). The setup below **does not work yet**; Phase 0 creates it and updates this page.
-
 ## Needed
 
-Python 3.13, Node.js 22.12+, Docker Desktop, Git. A free Groq key is needed only for AI features.
+Python 3.13, Node.js 22.12+ (22.18+ avoids an install warning), Docker Desktop, Git. A free Groq key is needed only for AI features.
 
-## Planned setup
+## First-time setup
+
+From the project root, in PowerShell:
+
+```powershell
+Copy-Item backend\.env.example backend\.env
+```
+
+Skip that line if `backend\.env` already exists, and copy the missing settings by hand.
 
 ```powershell
 docker compose up -d db
 ```
 
 ```powershell
-cd backend; python -m venv .venv; .venv\Scripts\activate; pip install -r requirements-dev.txt; alembic upgrade head; uvicorn app.main:app --reload --port 8000
+cd backend; python -m venv .venv; .venv\Scripts\activate; pip install -r requirements-dev.txt
 ```
 
 ```powershell
-cd frontend; npm ci; npm run dev
+cd frontend; npm ci
 ```
 
-## Planned settings (`backend/.env`, never committed)
+## Run
+
+Backend, from `backend/`:
+
+```powershell
+.venv\Scripts\activate; uvicorn app.main:app --reload --port 8000
+```
+
+Check http://localhost:8000/api/v1/health.
+
+Frontend, from `frontend/`:
+
+```powershell
+npm run dev
+```
+
+## Check before a pull request
+
+Backend:
+
+```powershell
+ruff check .; ruff format --check .; pytest
+```
+
+The database test is skipped unless `TEST_DATABASE_URL` is set:
+
+```powershell
+$env:TEST_DATABASE_URL="postgresql://resume:resume@localhost:5432/resume"
+```
+
+Frontend:
+
+```powershell
+npm run lint; npm test; npm run build
+```
+
+## Settings (`backend/.env`, never committed)
 
 | Name | Purpose |
 |---|---|
 | `DATABASE_URL` | Postgres connection |
-| `ALLOWED_ORIGINS` | Frontend addresses |
-| `GROQ_API_KEY` | Optional |
-| `LLM_ENABLED` | Turn AI features on or off |
-| `LLM_DAILY_LIMIT` | Daily request budget |
+| `ALLOWED_ORIGINS` | Frontend addresses, comma separated |
+| `GROQ_API_KEY` | Optional until Phase 6 |
 
-Frontend: `VITE_API_URL`.
+Later phases add `LLM_ENABLED`, `LLM_DAILY_LIMIT` and the frontend's `VITE_API_URL`.
+
+**Note:** `main` still tracks an empty `backend/.env`. Until this branch is merged, switching to `main` overwrites your local file, so copy your key somewhere safe first.
+
+## Risk tests (Phase 0)
+
+Embedding model on a small server, from `backend/spikes/`:
+
+```powershell
+docker build -t resume-spike .
+```
+
+```powershell
+docker run --rm --memory=512m --memory-swap=512m --cpus=0.1 resume-spike
+```
+
+One Groq call, from `backend/`, after adding `GROQ_API_KEY` to `.env`:
+
+```powershell
+pip install -r spikes/requirements-llm.txt; python spikes/llm.py
+```
 
 ## Workflow
 
 - Branch: `<type>/<short-task-name>`, for example `feat/parsing`.
 - Small commits; stage files by name.
-- Before a pull request: lint, tests, build.
 - A change to behaviour updates its document in the same pull request.
 - A new technical choice goes in [Decisions](DECISIONS.md).
 

@@ -1,6 +1,6 @@
 # Testing strategy
 
-No tests exist yet. This is the plan.
+Phase 0 added health and page tests. The rest is the plan.
 
 ## Levels
 

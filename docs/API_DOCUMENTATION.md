@@ -8,7 +8,7 @@ All `analyses` requests need the header `X-Owner-Token` (32 random bytes, URL-sa
 
 | Method and path | Purpose | Success |
 |---|---|---|
-| `GET /health` | Server, database and model status | 200 |
+| `GET /health` | Server and database status: `{"status":"ok","database":"ok"}` (`unavailable`, `not_configured`); model status comes in Phase 5 | 200 |
 | `POST /analyses` | Upload and analyze | 201, or 200 for a cached report |
 | `GET /analyses?limit=20` | Own reports, newest first | 200 |
 | `GET /analyses/{id}` | One report | 200 |

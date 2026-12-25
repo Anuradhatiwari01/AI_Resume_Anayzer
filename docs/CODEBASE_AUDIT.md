@@ -1,6 +1,6 @@
 # Codebase audit
 
-Audited on 2026-12-25 at `origin/main` (`c54bd0c`). The app was installed, built, linted and run from a temporary copy. No AI key was available, so real AI output was **not** tested.
+Audited on 2026-12-25 at `origin/main` (`c54bd0c`). The rebuild removes this code; it stays on `main`. The app was installed, built, linted and run from a temporary copy. No AI key was available, so real AI output was **not** tested.
 
 ## What exists
 
