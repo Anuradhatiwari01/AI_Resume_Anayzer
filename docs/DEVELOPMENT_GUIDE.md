@@ -46,6 +46,22 @@ Frontend, from `frontend/`:
 npm run dev
 ```
 
+In development, Vite forwards `/api` to port 8000, so the frontend works on whichever port it gets.
+
+## After changing the API
+
+From `backend/`, then from `frontend/`:
+
+```powershell
+python export_openapi.py
+```
+
+```powershell
+npm run gen:api
+```
+
+Commit both results. CI fails if they are out of date.
+
 ## Check before a pull request
 
 Backend:
@@ -75,8 +91,6 @@ npm run lint; npm test; npm run build
 | `GROQ_API_KEY` | Optional until Phase 6 |
 
 Later phases add `LLM_ENABLED`, `LLM_DAILY_LIMIT` and the frontend's `VITE_API_URL`.
-
-**Note:** `main` still tracks an empty `backend/.env`. Until this branch is merged, switching to `main` overwrites your local file, so copy your key somewhere safe first.
 
 ## Risk tests (Phase 0)
 
