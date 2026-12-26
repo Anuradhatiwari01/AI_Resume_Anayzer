@@ -12,7 +12,7 @@ One branch and one pull request per phase. A phase starts only when the one befo
 | 5 | Semantic matching | 3, spike A | Done |
 | 6 | LLM enrichment | 3, 4, spike B | Done |
 | 7 | Frontend completion | 4 to 6 | Done |
-| 8 | Hardening and deployment | 7 | Live; rate limit still to check from two networks |
+| 8 | Hardening and deployment | 7 | Done |
 
 ## Phase 0: Foundations and risk checks
 
