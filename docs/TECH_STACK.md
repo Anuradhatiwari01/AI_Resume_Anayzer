@@ -33,7 +33,7 @@ Checked by web search on 2026-12-25. Confirm in each dashboard before deploying.
 | [Groq free](https://console.groq.com/docs/rate-limits) | 10 requests/min, 100/day, 8K tokens/min, 200K tokens/day | One call per analysis, caching, input trimmed, works without it |
 | [Gemini free](https://ai.google.dev/gemini-api/docs/logs-policy) | Unpaid inputs may be used and reviewed by Google | Not used for resumes |
 
-Groq does not train on API data. Turn on Zero Data Retention before going public: see [Decisions](DECISIONS.md#groq-data-terms).
+Groq does not train on API data. Zero Data Retention is on: see [Decisions](DECISIONS.md#groq-data-terms).
 
 ## Speed risk
 

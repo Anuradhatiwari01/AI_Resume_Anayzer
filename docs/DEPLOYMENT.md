@@ -1,5 +1,7 @@
 # Deployment
 
+Live: [the site](https://ai-resume-anayzer.vercel.app) and [the API health check](https://resumelens-api-lrnr.onrender.com/api/v1/health).
+
 Database on Neon, backend on Render, frontend on Vercel. All free plans. Do them in this order, because each needs an address from the one before.
 
 Type secrets only into the dashboards. Never put them in a file that Git tracks.
