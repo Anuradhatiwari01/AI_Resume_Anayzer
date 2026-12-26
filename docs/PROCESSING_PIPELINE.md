@@ -86,7 +86,7 @@ The two groups overlap a little, so the cut-off prefers missing a match over cla
 
 ## Resume quality checks
 
-Contact details present; experience, education and skills sections present; bullets used; bullets containing numbers; bullets starting with an action verb; sensible length; no very long paragraphs.
+Contact details present; experience, education and skills sections present; bullets used; bullets containing numbers; sensible length.
 
 This is **not** a real ATS result. No standard ATS score exists, so the app calls it "resume quality".
 
