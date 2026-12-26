@@ -89,7 +89,7 @@ Before the limits, one ten-page PDF of 200,000 characters (219 KB) ran the serve
 
 Running `alembic upgrade head` as its own command added about 33 s to every start, so `serve.py` runs it inside the server process.
 
-On the live site, 2026-12-26, with a made-up resume and job: the report arrived in about 4 s on a warm server, with matching by meaning and AI notes. Refresh, history and delete worked. Cloudflare refused a request that forged `CF-Connecting-IP` (403).
+On the live site, 2026-12-26, with a made-up resume and job: the report arrived in about 4 s on a warm server, with matching by meaning and AI notes. Refresh, history and delete worked. Cloudflare refused a request that forged `CF-Connecting-IP` (403). Uploads from two different networks were counted separately, so the daily limit is per visitor.
 
 **Known limit:** a file built on purpose to unpack to something huge may still crash the server, which the host then restarts.
 
