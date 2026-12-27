@@ -1,8 +1,8 @@
 {
   "tune": {
-    "required skills precision": 83.6,
-    "required skills recall": 83.6,
-    "preferred skills precision": 73.3,
+    "required skills precision": 94.8,
+    "required skills recall": 90.2,
+    "preferred skills precision": 100.0,
     "preferred skills recall": 84.6,
     "resume skills precision": 96.3,
     "resume skills recall": 94.5,

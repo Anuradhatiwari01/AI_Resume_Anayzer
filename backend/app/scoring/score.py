@@ -2,7 +2,7 @@ from app.jobs import JobFacts
 from app.matching.skills import Match
 from app.schemas import Component
 
-SCORING_VERSION = "4"
+SCORING_VERSION = "5"
 
 # Parts that do not apply are left out and the others are scaled up.
 WEIGHTS = {

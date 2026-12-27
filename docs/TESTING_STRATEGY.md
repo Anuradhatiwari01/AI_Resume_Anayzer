@@ -67,13 +67,13 @@ Resumes:
 
 ### Baseline
 
-Recorded on 2026-12-27, after negation and "A or B" choices were read (scoring version 4). 34 tune and 16 held-out cases.
+Recorded on 2026-12-27, after employer text was ignored and job sections reset (scoring version 5). 34 tune and 16 held-out cases.
 
 | Measure (%) | Tune | Held out |
 |---|---|---|
-| Required skills precision | 83.6 | 85.1 |
-| Required skills recall | 83.6 | 83.8 |
-| Preferred skills precision | 73.3 | 62.5 |
+| Required skills precision | 94.8 | 85.1 |
+| Required skills recall | 90.2 | 83.8 |
+| Preferred skills precision | 100.0 | 62.5 |
 | Preferred skills recall | 84.6 | 25.0 |
 | Resume skills precision | 96.3 | 95.7 |
 | Resume skills recall | 94.5 | 75.9 |
