@@ -37,6 +37,18 @@ Other uses of "no" and "not" change nothing ("not only Python", "without downtim
 
 **Choices:** "Python or Java" is one requirement that either skill meets. It counts once, and when missing it is reported once, as "Python or Java". In "AWS, GCP or Azure" the comma items join the choice because all three are one kind (clouds); in "Django, MySQL or PostgreSQL" Django is not a database, so it is required by itself. The kinds are listed in `app/extraction/skills.py`. A skill that is also required by itself replaces the choice.
 
+## Job sections
+
+**Employer text** gives no skills, years or duties:
+
+- A part under a heading such as "About us", "About Acme", "What we offer", "Benefits" or "Why join us". It ends at the next short line that looks like a heading, a line that introduces a list, or words to the applicant ("you will", "we are looking for", "required").
+- With text on the same line ("About the company: we run Kafka"), only that line.
+- A sentence such as "Our platform runs on Kafka".
+
+**The preferred part** ("Nice to have") ends at the next heading: one such as "What you will bring", or a short line ending in ":". A lead-in such as "Experience with:" does not end it.
+
+When it is unclear, a line is counted: a lost requirement is worse than an extra one.
+
 ## The LLM call
 
 - **Redaction first:** the lines above the first heading (name, address, contact), personal detail and reference sections, emails, phone numbers, links and the name are removed. This is best effort.
@@ -81,7 +93,7 @@ The cut-off comes from the tuning half of `backend/tests/semantic_pairs.json`, l
 
 The two groups overlap a little, so the cut-off prefers missing a match over claiming one that is not there.
 
-## Scoring (version 4)
+## Scoring (version 5)
 
 | Part | Weight | Measure |
 |---|---|---|
@@ -107,4 +119,4 @@ The same owner sending the same file, job description, job title and scoring ver
 
 ## Known limits
 
-Two-column PDFs can be read out of order. Text inside Word text boxes is not read. Scanned images cannot be read. Skills missing from the dictionary are shown only by the LLM, and are not scored. Negation is read from fixed phrases within one line, so other wording ("Java is new to me") is missed, and skills outside the dictionary are not checked for it. In a comma list, skills of a kind that is not listed stay separate requirements. Matching by meaning can be fooled by a shared word, such as sales "accounts" and user "accounts".
+Two-column PDFs can be read out of order. Text inside Word text boxes is not read. Scanned images cannot be read. Skills missing from the dictionary are shown only by the LLM, and are not scored. Negation is read from fixed phrases within one line, so other wording ("Java is new to me") is missed, and skills outside the dictionary are not checked for it. In a comma list, skills of a kind that is not listed stay separate requirements. Employer text is found by fixed headings and phrases, so a company description under another heading, or a sentence such as "We use Kafka", still counts, and so does an unmarked short line in the middle of an employer part. Matching by meaning can be fooled by a shared word, such as sales "accounts" and user "accounts".

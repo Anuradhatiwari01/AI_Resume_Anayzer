@@ -261,3 +261,93 @@ def test_a_crafted_line_is_read_quickly(text):
     affirmed(text)
 
     assert time.perf_counter() - start < 5
+
+
+def names(choices: list[tuple[str, ...]]) -> set[str]:
+    return {name for choice in choices for name in choice}
+
+
+def test_the_company_platform_is_not_required():
+    facts = analyze_job("About the company: our platform runs on Kafka, Kubernetes, Scala")
+
+    assert (facts.required, facts.preferred, facts.requirements) == ([], [], [])
+
+
+def test_a_new_heading_ends_the_preferred_section():
+    facts = analyze_job("Nice to have:\n- Kafka\nWhat you will bring:\n- Java\n- PostgreSQL")
+
+    assert names(facts.required) == {"Java", "PostgreSQL"}
+    assert names(facts.preferred) == {"Kafka"}
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "About us\nOur services run on Kafka.\nWhat you will do\n- Write Python",
+        "About Acme\nAcme is a Kafka shop.\nThe Role\n- Write Python",
+        "What we offer:\n- Docker workshops\n- AWS certification budget\nTech Stack:\n- Python",
+        "- Write Python\nBenefits:\n- AWS certification budget",
+        "About us: we run Kafka.\nWrite Python daily.",
+        "Our product is a React dashboard.\nOur engineering team uses Docker.\nWrite Python.",
+    ],
+)
+def test_skills_that_describe_the_employer_are_left_out(text):
+    assert names(analyze_job(text).required) == {"Python"}
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "About us\nWe build tools for schools.\nWe are looking for a Python developer.",
+        "About Us: We are a small startup. You will write Python.",
+        "About the role\nWrite Python daily.",
+        "About us\nWe build tools.\nHere is our wishlist for the next person to join\n- Python",
+        "Maintain our company's Python services.",
+        "Our company is hiring Python developers.",
+        "Our team uses Scrum and you will write Python.",
+        "Improve the company website with Python.",
+    ],
+)
+def test_requirements_that_mention_us_are_kept(text):
+    assert "Python" in names(analyze_job(text).required)
+
+
+def test_a_duty_that_mentions_the_company_is_kept():
+    line = "- Maintain our company website and internal tools"
+
+    assert analyze_job(line).requirements == ["Maintain our company website and internal tools"]
+
+
+def test_the_age_of_the_company_is_not_the_years_wanted():
+    text = "About us\nOur founders have 20+ years of experience.\nRequirements:\n- SQL"
+
+    facts = analyze_job(text)
+
+    assert facts.min_years is None
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Nice to have:\nKafka\nRedis",
+        "Nice to have:\n- Kafka\nExperience with:\n- Redis",
+        "Nice to have:\n- Kafka\nAny of the following:\n- Redis",
+    ],
+)
+def test_lines_inside_the_preferred_section_stay_preferred(text):
+    facts = analyze_job(text)
+
+    assert (facts.required, names(facts.preferred)) == ([], {"Kafka", "Redis"})
+
+
+@pytest.mark.parametrize(
+    "text",
+    ["about us " * 1_100, "About " + "A " * 5_000, "what you " * 1_100 + ":", "our team " * 1_100],
+    ids=["about", "name", "role-heading", "team"],
+)
+def test_a_crafted_job_line_is_read_quickly(text):
+    start = time.perf_counter()
+
+    analyze_job(text)
+
+    assert time.perf_counter() - start < 5
