@@ -249,7 +249,8 @@
         "Skills": "skills",
         "Projects": "projects"
       },
-      "experience_years": 2.0
+      "experience_years": 2.0,
+      "skills": ["Python", "FastAPI", "REST APIs", "SQL", "Docker", "Redis"]
     },
     {
       "name": "internship-and-skills-summary",
@@ -273,7 +274,8 @@
         "Skills Summary": "skills",
         "Projects": "projects"
       },
-      "experience_years": 1.25
+      "experience_years": 1.25,
+      "skills": ["Java", "Unit testing", "Spring", "MySQL"]
     },
     {
       "name": "technical-proficiency",
@@ -297,7 +299,8 @@
         "Technical Proficiency": "skills",
         "Work Experiences": "experience"
       },
-      "experience_years": 2.0
+      "experience_years": 2.0,
+      "skills": ["C++", "Python", "Git", "Linux", "Data Structures"]
     },
     {
       "name": "apostrophe-years",
@@ -314,7 +317,8 @@
         "Experience": "experience",
         "Skills": "skills"
       },
-      "experience_years": 1.25
+      "experience_years": 1.25,
+      "skills": ["Python", "Git"]
     },
     {
       "name": "two-digit-end-year",
@@ -331,7 +335,8 @@
         "Experience": "experience",
         "Skills": "skills"
       },
-      "experience_years": 2.0
+      "experience_years": 2.0,
+      "skills": ["Java", "SQL"]
     },
     {
       "name": "full-dates",
@@ -351,7 +356,8 @@
         "Education": "education",
         "Skills": "skills"
       },
-      "experience_years": 0.25
+      "experience_years": 0.25,
+      "skills": ["React", "JavaScript", "CSS"]
     },
     {
       "name": "overlapping-jobs",
@@ -373,7 +379,8 @@
         "Skills": "skills",
         "Education": "education"
       },
-      "experience_years": 2.42
+      "experience_years": 2.42,
+      "skills": ["PHP", "Laravel", "MySQL"]
     },
     {
       "name": "fresher-with-dated-projects",
@@ -394,7 +401,8 @@
         "Projects": "projects",
         "Technical Skills": "skills"
       },
-      "experience_years": null
+      "experience_years": null,
+      "skills": ["C++", "Python", "SQLite"]
     },
     {
       "name": "inline-headings",
@@ -414,7 +422,8 @@
         "Education": "education",
         "Experience": "experience"
       },
-      "experience_years": 0.25
+      "experience_years": 0.25,
+      "skills": ["Python", "SQL", "pandas"]
     },
     {
       "name": "other-headings-after-skills",
@@ -437,7 +446,8 @@
         "Languages Known": null,
         "Interests": null
       },
-      "experience_years": 1.0
+      "experience_years": 1.0,
+      "skills": ["Linux", "SQL", "Jira"]
     },
     {
       "name": "capital-headings",
@@ -460,7 +470,8 @@
         "TECHNICAL SKILLS": "skills",
         "ACHIEVEMENTS": "achievements"
       },
-      "experience_years": 1.42
+      "experience_years": 1.42,
+      "skills": ["Kotlin", "Android", "Firebase"]
     },
     {
       "name": "numeric-months",
@@ -483,7 +494,8 @@
         "Certifications & Courses": "certifications",
         "Positions of Responsibility": "achievements"
       },
-      "experience_years": 0.58
+      "experience_years": 0.58,
+      "skills": ["Selenium", "Software testing"]
     },
     {
       "name": "coursework-and-training",
@@ -507,7 +519,8 @@
         "Academic Projects": "projects",
         "Areas of Interest": null
       },
-      "experience_years": null
+      "experience_years": null,
+      "skills": ["Operating Systems", "Computer Networks", "Python"]
     },
     {
       "name": "month-names-in-full",
@@ -529,7 +542,8 @@
         "Key Skills": "skills",
         "Awards": "achievements"
       },
-      "experience_years": 1.92
+      "experience_years": 1.92,
+      "skills": ["Tableau", "Python", "Excel"]
     },
     {
       "name": "leadership-and-volunteering",
@@ -554,7 +568,8 @@
         "Volunteering": "achievements",
         "Leadership Experience": "achievements"
       },
-      "experience_years": null
+      "experience_years": null,
+      "skills": ["HTML", "CSS", "JavaScript"]
     },
     {
       "name": "short-month-ranges",
@@ -573,7 +588,35 @@
         "Internships": "experience",
         "Skills & Tools": "skills"
       },
-      "experience_years": 0.5
+      "experience_years": 0.5,
+      "skills": ["Vue.js", "REST APIs", "Django", "Git"]
+    },
+    {
+      "name": "skills-not-used",
+      "text": [
+        "Test Person Seventeen",
+        "seventeen@example.com",
+        "Summary",
+        "Python developer. I have never used Docker or Kubernetes.",
+        "I have not worked with Java yet.",
+        "Experience",
+        "Developer, Demo Works, Jan 2024 - Dec 2024",
+        "- Wrote Flask services with no prior experience in AWS",
+        "- Built the pages without using jQuery",
+        "Skills",
+        "Python, Flask, SQL"
+      ],
+      "headings": {
+        "Summary": "summary",
+        "Experience": "experience",
+        "Skills": "skills"
+      },
+      "experience_years": 1.0,
+      "skills": [
+        "Python",
+        "Flask",
+        "SQL"
+      ]
     }
   ]
 }

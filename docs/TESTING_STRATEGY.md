@@ -62,11 +62,12 @@ Jobs:
 Resumes:
 
 - `headings`: every section heading as written (the part before a colon), with its section, or `null` for a section that is not one of the seven.
+- `skills`: each technology, tool, method or named skill the person says they have, studied or have used, anywhere in the resume (coursework counts, the name of a degree does not). Not labelled: skills they say they have not used. Official names and soft skills as for jobs.
 - `experience_years`: time in jobs and internships, overlaps counted once, both end months counted, "Present" is December 2026. It is right if within 0.1 years.
 
 ### Baseline
 
-Recorded on 2026-12-27, before any change to the reading code. 33 tune and 16 held-out cases.
+Recorded on 2026-12-27, before any change to the reading code. 34 tune and 16 held-out cases.
 
 | Measure (%) | Tune | Held out |
 |---|---|---|
@@ -74,10 +75,12 @@ Recorded on 2026-12-27, before any change to the reading code. 33 tune and 16 he
 | Required skills recall | 77.0 | 77.9 |
 | Preferred skills precision | 52.9 | 36.4 |
 | Preferred skills recall | 69.2 | 20.0 |
-| Resume sections precision | 72.0 | 60.2 |
-| Resume sections recall | 84.8 | 74.7 |
+| Resume skills precision | 89.7 | 95.7 |
+| Resume skills recall | 94.5 | 75.9 |
+| Resume sections precision | 73.7 | 60.2 |
+| Resume sections recall | 85.9 | 74.7 |
 | Job years right | 88.2 | 100.0 |
-| Resume years right | 62.5 | 62.5 |
+| Resume years right | 64.7 | 62.5 |
 
 The cases are few, so one of them can move a number by several points. To change the baseline, run `python -m eval --record` and paste the printed table here. A test checks that the two agree.
 
