@@ -300,6 +300,40 @@
       "experience_years": 2.0
     },
     {
+      "name": "apostrophe-years",
+      "text": [
+        "Test Person Fifteen",
+        "fifteen@example.com",
+        "Experience",
+        "Research Intern, Sample Systems, Jan'23 - Mar'24",
+        "- Measured how fast 4 parsers run",
+        "Skills",
+        "Python, Git"
+      ],
+      "headings": {
+        "Experience": "experience",
+        "Skills": "skills"
+      },
+      "experience_years": 1.25
+    },
+    {
+      "name": "two-digit-end-year",
+      "text": [
+        "Test Person Sixteen",
+        "sixteen@example.com",
+        "Experience",
+        "Tutor, Example Labs, 2023 - 25",
+        "- Taught 25 students to program",
+        "Skills",
+        "Java, SQL"
+      ],
+      "headings": {
+        "Experience": "experience",
+        "Skills": "skills"
+      },
+      "experience_years": 2.0
+    },
+    {
       "name": "full-dates",
       "text": [
         "Test Person Four",
