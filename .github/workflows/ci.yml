@@ -43,6 +43,8 @@ jobs:
       - run: ruff check .
       - run: ruff format --check .
       - run: pytest
+      - name: Reading accuracy is not below the baseline
+        run: python -m eval
 
   frontend:
     runs-on: ubuntu-latest

@@ -10,6 +10,7 @@
 | Frontend | Vitest, Testing Library | Upload form, report states, errors |
 | End to end | Playwright | Upload → report → refresh → delete, at desktop and phone width, with accessibility (axe) and no sideways scrolling |
 | Quality | pytest over fixture pairs | Ranking and semantic cut-offs |
+| Accuracy | `python -m eval` | How often skills, sections and years are read wrongly |
 
 ## Rules
 
@@ -30,6 +31,56 @@ At least 10 resume and job pairs, each labelled strong, medium or weak by hand b
 
 `semantic_pairs.json` holds job and resume lines labelled as matching or unrelated, also with a held-out half. Add new pairs with their label before measuring them. These tests use the real model, about 70 MB, downloaded once.
 
+## Accuracy benchmark
+
+Made-up jobs and resumes with hand-written labels, in `backend/eval/`. In `backend/`:
+
+```
+python -m eval
+```
+
+It needs no database and no model. It prints the mistakes in the tune cases and the totals for both parts, and fails if any number is below `eval/baseline.json`.
+
+- `tune.json`: its mistakes may be read and fixed.
+- `held_out.json`: do not tune on it or add its wording to the code. Its mistakes are never printed. It was written by an author who had not seen the reading code.
+- Precision: of what was read, the share that is right. Recall: of what is labelled, the share that was read.
+- Resume sections are counted line by line: a line counts only under the right section.
+- Every case is labelled from its text before the code is run on it. A label changes only if it was wrong by the rules below, never to match the code.
+- The benchmark starts from text, so it does not cover reading PDF or DOCX files.
+
+### Label rules
+
+Jobs:
+
+- `required`: each technology, tool, method or named skill the applicant is expected to have or use, including those named in duties.
+- `preferred`: asked for but optional ("nice to have", "a plus"). A skill in both lists is required.
+- Not labelled: skills that only describe the company or its product, that the job says are not needed, or that are taught on the job.
+- "Either will do" is one entry: `"Python | Java"`.
+- Official names (`PostgreSQL`, not `Postgres`). Of soft skills only Communication, Leadership and Teamwork.
+- `min_years`: the fewest years the applicant must have, or `null`.
+
+Resumes:
+
+- `headings`: every section heading as written (the part before a colon), with its section, or `null` for a section that is not one of the seven.
+- `experience_years`: time in jobs and internships, overlaps counted once, both end months counted, "Present" is December 2026. It is right if within 0.1 years.
+
+### Baseline
+
+Recorded on 2026-12-27, before any change to the reading code. 33 tune and 16 held-out cases.
+
+| Measure (%) | Tune | Held out |
+|---|---|---|
+| Required skills precision | 68.1 | 74.6 |
+| Required skills recall | 77.0 | 77.9 |
+| Preferred skills precision | 52.9 | 36.4 |
+| Preferred skills recall | 69.2 | 20.0 |
+| Resume sections precision | 72.0 | 60.2 |
+| Resume sections recall | 84.8 | 74.7 |
+| Job years right | 88.2 | 100.0 |
+| Resume years right | 62.5 | 62.5 |
+
+The cases are few, so one of them can move a number by several points. To change the baseline, run `python -m eval --record` and paste the printed table here. A test checks that the two agree.
+
 ## CI
 
-On each pull request: ruff, pytest with Postgres, ESLint, type check, Vitest, build. Playwright runs as its own job, with the model switched off.
+On each pull request: ruff, pytest with Postgres, the accuracy benchmark, ESLint, type check, Vitest, build. Playwright runs as its own job, with the model switched off.
