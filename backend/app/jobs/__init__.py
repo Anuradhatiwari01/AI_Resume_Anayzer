@@ -1,7 +1,7 @@
 import re
 from dataclasses import dataclass, field
 
-from app.extraction.skills import find_skills, remove_skills
+from app.extraction.skills import affirmed, find_skills, remove_skills, split_choices
 
 PREFERRED = re.compile(
     r"\b(?:preferred|nice[ -]to[ -]have|good[ -]to[ -]have|bonus|desirable|optional|a plus)\b",
@@ -31,8 +31,9 @@ MAX_REQUIREMENTS = 10
 
 @dataclass
 class JobFacts:
-    required: list[str] = field(default_factory=list)
-    preferred: list[str] = field(default_factory=list)
+    # One entry is one requirement: any skill in it meets it.
+    required: list[tuple[str, ...]] = field(default_factory=list)
+    preferred: list[tuple[str, ...]] = field(default_factory=list)
     min_years: float | None = None
     requirements: list[str] = field(default_factory=list)
 
@@ -60,10 +61,22 @@ def _is_heading(segment: str) -> bool:
     return segment.endswith(":") or len(segment.split()) <= 4 and "," not in segment
 
 
+def _narrowest(
+    choices: dict[frozenset, tuple[str, ...]], required: list[tuple[str, ...]] = ()
+) -> list[tuple[str, ...]]:
+    """Drop a choice that a stricter one already asks for: "Python or Java" beside "Python"."""
+    return [
+        choice
+        for names, choice in choices.items()
+        if not any(other < names for other in choices)
+        and not any(names.issuperset(other) for other in required)
+    ]
+
+
 def analyze_job(text: str) -> JobFacts:
     """Split a job description into required skills, preferred skills and years."""
-    required: dict[str, None] = {}
-    preferred: dict[str, None] = {}
+    required: dict[frozenset, tuple[str, ...]] = {}
+    preferred: dict[frozenset, tuple[str, ...]] = {}
     years: list[float] = []
     requirements: dict[str, None] = {}
     under_preferred = False
@@ -73,29 +86,33 @@ def analyze_job(text: str) -> JobFacts:
         segment = line.strip(" •*-\t")
         if not segment:
             continue
+        stated = affirmed(segment)
         is_preferred = bool(PREFERRED.search(segment))
-        is_required = bool(REQUIRED.search(segment)) and not is_preferred
+        is_required = bool(REQUIRED.search(stated)) and not is_preferred
         if _is_heading(segment) and (is_preferred or is_required):
             under_preferred = is_preferred
         # A label at the start of a line applies to that line only.
         label = segment.split(":", 1)[0] if ":" in segment else ""
         optional = is_preferred or (under_preferred and not REQUIRED.search(label))
 
+        choices, rest = split_choices(stated)
         # Short names such as "Go" count only where the text is clearly a list.
-        listed = segment if "," in segment or label else ""
+        listed = rest if "," in segment or label else ""
         target = preferred if optional else required
-        target.update(dict.fromkeys(find_skills(segment, listed)))
+        for choice in [(name,) for name in find_skills(rest, listed)] + choices:
+            target.setdefault(frozenset(choice), choice)
 
         is_list_item = line.lstrip().startswith(("-", "•", "*"))
-        if not optional and (wanted := _requirement(segment, is_list_item)):
+        if not optional and (wanted := _requirement(stated, is_list_item)):
             requirements[wanted] = None
 
         if not optional and ("+" in segment or "experience" in segment.lower()):
             years.extend(float(match) for match in YEARS.findall(segment))
 
+    needed = _narrowest(required)
     return JobFacts(
-        required=list(required),
-        preferred=[skill for skill in preferred if skill not in required],
+        required=needed,
+        preferred=_narrowest(preferred, needed),
         min_years=max(years, default=None),
         requirements=list(requirements)[:MAX_REQUIREMENTS],
     )

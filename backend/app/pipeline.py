@@ -5,11 +5,11 @@ from pathlib import PurePath
 from app.extraction.education import find_degrees
 from app.extraction.experience import experience_years
 from app.extraction.sections import split_sections
-from app.extraction.skills import find_skills
+from app.extraction.skills import affirmed, find_skills
 from app.jobs import JobFacts, analyze_job
 from app.llm.advisor import Advisor
 from app.matching.semantic import match_requirements, work_lines
-from app.matching.skills import match_skills
+from app.matching.skills import either, match_skills
 from app.parsing import clean_text, extract_text
 from app.schemas import Ai, MatchedSkill, MissingSkill, Report, ResumeFacts, Skills
 from app.scoring.quality import run_checks
@@ -19,7 +19,7 @@ from app.scoring.score import SCORING_VERSION, job_parts, overall, quality_part
 
 def read_resume(text: str, sections: dict[str, str], today: date) -> ResumeFacts:
     return ResumeFacts(
-        skills=find_skills(text, sections.get("skills", "")),
+        skills=find_skills(affirmed(text), affirmed(sections.get("skills", ""))),
         experience_years=experience_years(sections.get("experience", ""), today),
         degrees=find_degrees(sections.get("education", "")),
     )
@@ -49,8 +49,8 @@ def analyze(
             text,
             job_text,
             facts.skills,
-            [*job.required, *job.preferred],
-            [*required[1], *preferred[1]],
+            [name for choice in (*job.required, *job.preferred) for name in choice],
+            [name for choice in (*required[1], *preferred[1]) for name in choice],
         )
 
     parts = [quality_part(quality, sum(check.passed for check in checks), len(checks))]
@@ -79,6 +79,7 @@ def analyze(
         is_job_match and bool(job.min_years) and ((facts.experience_years or 0) < job.min_years)
     )
     importances = (("required", required), ("preferred", preferred))
+    lacking = [[either(choice) for choice in missing] for _, missing in (required, preferred)]
     ai, advice, ai_warnings = review() if review else (Ai(), [], [])
     return Report(
         id=uuid.uuid4(),
@@ -97,12 +98,12 @@ def analyze(
             ],
             missing=[
                 MissingSkill(name=name, importance=importance)
-                for importance, (_, missing) in importances
-                for name in missing
+                for (importance, _), names in zip(importances, lacking, strict=True)
+                for name in names
             ],
         ),
         checks=checks,
-        recommendations=recommend(required[1], preferred[1], checks, years_short) + advice,
+        recommendations=recommend(*lacking, checks, years_short) + advice,
         warnings=warnings + ai_warnings,
         resume=facts,
         semantic_status=semantic_status,

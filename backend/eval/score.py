@@ -92,11 +92,13 @@ def evaluate(data: dict) -> tuple[dict[str, float], list[str]]:
             mistakes.append(f"{case}: {measure} should be {label}, read {read}")
 
     for case in data["jobs"]:
-        # If alternatives get their own field, join each group with " | " here.
         job = analyze_job(clean_text("\n".join(case["text"])))
         name = case["name"]
-        compare("required skills", name, skill_set(case["required"]), skill_set(job.required))
-        compare("preferred skills", name, skill_set(case["preferred"]), skill_set(job.preferred))
+        for measure, labels, choices in (
+            ("required skills", case["required"], job.required),
+            ("preferred skills", case["preferred"], job.preferred),
+        ):
+            compare(measure, name, skill_set(labels), skill_set([" | ".join(c) for c in choices]))
         check_years("job years", name, case["min_years"], job.min_years, 0)
 
     for case in data["resumes"]:

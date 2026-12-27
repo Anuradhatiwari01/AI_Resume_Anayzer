@@ -2,7 +2,7 @@ from app.jobs import JobFacts
 from app.matching.skills import Match
 from app.schemas import Component
 
-SCORING_VERSION = "3"
+SCORING_VERSION = "4"
 
 # Parts that do not apply are left out and the others are scaled up.
 WEIGHTS = {
@@ -24,7 +24,8 @@ def _skill_part(
         score=round(100 * len(matched) / total),
         weight=WEIGHTS[key],
         explanation=f"{len(matched)} of {total} {kind} skills found",
-        evidence=[f"{match.name}: {match.evidence}" for match in matched],
+        # Two choices can be met by the same skill.
+        evidence=list(dict.fromkeys(f"{match.name}: {match.evidence}" for match in matched)),
     )
 
 
