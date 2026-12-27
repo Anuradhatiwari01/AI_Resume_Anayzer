@@ -26,6 +26,8 @@
 | 20 | Call Groq with `httpx2`, which the server already has, not its SDK | Errors are mapped by hand | Accepted |
 | 21 | 20 new reports a day per network address, counted in the database so that a restart keeps it | People behind one address share the allowance | Accepted |
 | 22 | Read one file at a time and refuse more than 50,000 characters, to stay inside 512 MB | Uploads queue; a very long document is refused | Accepted |
+| 23 | A comma list joins an "or" choice only while its skills are of one kind | A choice among unlisted kinds is read as separate requirements | Proposed |
+| 24 | Negation is read from fixed phrases beside a skill, not by a language model | Unusual wording is missed | Proposed |
 
 ## Spike A: embedding model (passed, with a limit)
 

@@ -92,11 +92,13 @@ def evaluate(data: dict) -> tuple[dict[str, float], list[str]]:
             mistakes.append(f"{case}: {measure} should be {label}, read {read}")
 
     for case in data["jobs"]:
-        # If alternatives get their own field, join each group with " | " here.
         job = analyze_job(clean_text("\n".join(case["text"])))
         name = case["name"]
-        compare("required skills", name, skill_set(case["required"]), skill_set(job.required))
-        compare("preferred skills", name, skill_set(case["preferred"]), skill_set(job.preferred))
+        for measure, labels, choices in (
+            ("required skills", case["required"], job.required),
+            ("preferred skills", case["preferred"], job.preferred),
+        ):
+            compare(measure, name, skill_set(labels), skill_set([" | ".join(c) for c in choices]))
         check_years("job years", name, case["min_years"], job.min_years, 0)
 
     for case in data["resumes"]:
@@ -110,14 +112,21 @@ def evaluate(data: dict) -> tuple[dict[str, float], list[str]]:
             labelled_sections(lines, case["headings"]),
             read_sections(sections),
         )
-        years = read_resume(text, sections, TODAY).experience_years
-        check_years("resume years", name, case["experience_years"], years, RESUME_YEARS_TOLERANCE)
+        facts = read_resume(text, sections, TODAY)
+        compare("resume skills", name, skill_set(case["skills"]), skill_set(facts.skills))
+        check_years(
+            "resume years",
+            name,
+            case["experience_years"],
+            facts.experience_years,
+            RESUME_YEARS_TOLERANCE,
+        )
 
     def percent(part: int, whole: int) -> float:
         return round(100 * part / whole, 1) if whole else 0.0
 
     results = {}
-    for measure in ("required skills", "preferred skills", "resume sections"):
+    for measure in ("required skills", "preferred skills", "resume skills", "resume sections"):
         results[f"{measure} precision"] = percent(right[measure], found[measure])
         results[f"{measure} recall"] = percent(right[measure], expected[measure])
     for measure in ("job years", "resume years"):

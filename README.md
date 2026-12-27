@@ -55,7 +55,7 @@ The resume file and its full text are discarded after analysis. Only the report 
 
 | Part | Weight | Measure |
 |---|---|---|
-| Required skills | 40 | Share of required skills found |
+| Required skills | 40 | Share of required skills found ("A or B" counts once) |
 | Relevant experience | 25 | Share of job duties with a resume line close in meaning |
 | Resume quality | 15 | Contact details, sections, bullet points with numbers, length |
 | Preferred skills | 10 | Share of preferred skills found |
@@ -105,7 +105,7 @@ Base path `/api/v1`. Report requests carry an `X-Owner-Token` header.
 
 | Suite | Tests | Covers |
 |---|---|---|
-| Backend (pytest) | 123 | Parsing, matching, scoring, history, limits, LLM failures |
+| Backend (pytest) | 161 | Parsing, matching, scoring, history, limits, LLM failures |
 | Frontend (Vitest) | 20 | Pages and states |
 | End to end (Playwright) | 2 | Upload to delete on desktop and phone, with accessibility checks |
 

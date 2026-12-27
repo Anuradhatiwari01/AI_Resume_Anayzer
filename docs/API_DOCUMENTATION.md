@@ -35,7 +35,7 @@ All `analyses` requests need the header `X-Owner-Token` (32 random bytes, URL-sa
   "file_name": "resume.pdf",
   "job_title": "Backend Developer",
   "score_type": "job_match",
-  "scoring_version": "3",
+  "scoring_version": "4",
   "overall_score": 68,
   "components": [
     {
@@ -67,6 +67,8 @@ All `analyses` requests need the header `X-Owner-Token` (32 random bytes, URL-sa
 ```
 
 `match_type` is `exact`, `alias` or `implied` (a specific tool proves the general skill).
+
+When the job accepts either of several skills, `matched` names the one the resume shows, and `missing` has one entry for all of them, such as `"AWS, GCP or Azure"`.
 
 `semantic_status` is `ok`, `not_used` (no job match, or the job lists no duties) or `unavailable` (the model failed: there is a warning, and the next identical upload replaces the report).
 

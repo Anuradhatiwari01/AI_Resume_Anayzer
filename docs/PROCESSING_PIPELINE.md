@@ -19,12 +19,23 @@ job description -> job facts ---------------------------------+
 | 3 | Clean | Fix spacing, hyphenation and bullets; require about 200 characters | `NO_TEXT_FOUND` (often a scanned file) |
 | 4 | Sections | Match headings and their aliases | Warning, treat as one block |
 | 5 | Resume facts | Contact by pattern; skills from dictionary; date ranges to total years, overlaps merged; degrees | Missing values stay empty, never guessed |
-| 6 | Job facts | Split required and preferred; skills; minimum years; lines that describe duties | No job text: skip 6 and matching |
+| 6 | Job facts | Split required and preferred; skill requirements; minimum years; lines that describe duties | No job text: skip 6 and matching |
 | 7 | LLM | One call in the background, see below. Its reply joins the report at the end | `ai.status = unavailable`, continue |
 | 8 | Match | Skills: exact, alias or implied (PostgreSQL proves SQL). Duties: by meaning | Model unavailable: skills only, with a warning |
 | 9 | Score | Weighted parts, see below | |
 | 10 | Recommend | Rules from failed checks and missing skills, then LLM suggestions marked as AI | |
 | 11 | Save | Report only; file and text are discarded | `INTERNAL` |
+
+## Negation and choices
+
+**Negated skills** are ignored in the job, the resume and the AI notes. Only the skill list beside one of these phrases is dropped:
+
+- Before it: "never used", "have not used", "not familiar with", "without using", "no experience with", "don't require".
+- Around or after it: "no Java experience", "no Java needed", "Java is not required".
+
+Other uses of "no" and "not" change nothing ("not only Python", "without downtime using Docker"), and "not required but a plus" stays preferred. A resume line that only says what was never done is not compared by meaning.
+
+**Choices:** "Python or Java" is one requirement that either skill meets. It counts once, and when missing it is reported once, as "Python or Java". In "AWS, GCP or Azure" the comma items join the choice because all three are one kind (clouds); in "Django, MySQL or PostgreSQL" Django is not a database, so it is required by itself. The kinds are listed in `app/extraction/skills.py`. A skill that is also required by itself replaces the choice.
 
 ## The LLM call
 
@@ -70,14 +81,14 @@ The cut-off comes from the tuning half of `backend/tests/semantic_pairs.json`, l
 
 The two groups overlap a little, so the cut-off prefers missing a match over claiming one that is not there.
 
-## Scoring (version 3)
+## Scoring (version 4)
 
 | Part | Weight | Measure |
 |---|---|---|
-| Required skills | 40 | Share of required skills matched |
+| Required skills | 40 | Share of required skill requirements met |
 | Relevant experience | 25 | Share of job requirements with a resume line close in meaning |
 | Resume quality | 15 | Checks below |
-| Preferred skills | 10 | Share of preferred skills matched |
+| Preferred skills | 10 | Share of preferred skill requirements met |
 | Years of experience | 10 | Found years against required years, capped at full marks |
 
 - A part that does not apply (no preferred skills listed, no years stated, no duties listed, model unavailable) is dropped and the other weights are scaled to 100.
@@ -96,4 +107,4 @@ The same owner sending the same file, job description, job title and scoring ver
 
 ## Known limits
 
-Two-column PDFs can be read out of order. Text inside Word text boxes is not read. Scanned images cannot be read. Skills missing from the dictionary are shown only by the LLM, and are not scored. Matching by meaning can be fooled by a shared word, such as sales "accounts" and user "accounts".
+Two-column PDFs can be read out of order. Text inside Word text boxes is not read. Scanned images cannot be read. Skills missing from the dictionary are shown only by the LLM, and are not scored. Negation is read from fixed phrases within one line, so other wording ("Java is new to me") is missed, and skills outside the dictionary are not checked for it. In a comma list, skills of a kind that is not listed stay separate requirements. Matching by meaning can be fooled by a shared word, such as sales "accounts" and user "accounts".

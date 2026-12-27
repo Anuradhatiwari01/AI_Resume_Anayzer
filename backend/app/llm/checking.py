@@ -7,7 +7,7 @@ import re
 
 from pydantic import BaseModel, ConfigDict
 
-from app.extraction.skills import find_skills, mentions
+from app.extraction.skills import affirmed, find_skills, mentions
 from app.jobs import YEARS
 from app.llm.redaction import LINK
 from app.matching.skills import IMPLIED_BY, evidence_line
@@ -107,6 +107,8 @@ def check(
     missing: list[str],
 ) -> tuple[Ai, list[Recommendation]]:
     """Keep what the text supports. `resume` and `job` are exactly what was sent."""
+    # A skill the text says is not had or not wanted supports nothing.
+    resume, job = affirmed(resume), affirmed(job)
     extra = _new_skills(reply.resume_skills, resume, resume_skills)
     required = _new_skills(reply.required_skills, job, job_skills)
     preferred = _new_skills(reply.preferred_skills, job, [*job_skills, *required])

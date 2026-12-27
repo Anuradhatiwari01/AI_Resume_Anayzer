@@ -216,7 +216,8 @@
       "CERTIFICATIONS": "certifications",
       "ACHIEVEMENTS": "achievements"
     },
-    "experience_years": 0.25
+    "experience_years": 0.25,
+    "skills": ["Java", "Python", "JavaScript", "React", "Node.js", "Express", "MySQL", "MongoDB", "Git", "Docker", "Postman", "REST APIs", "Database Indexing", "Firebase", "Cloud Computing"]
   },
   {
     "name": "sneha-overlapping-internships",
@@ -255,7 +256,8 @@
       "Positions of Responsibility": "achievements",
       "Languages": null
     },
-    "experience_years": 1.0
+    "experience_years": 1.0,
+    "skills": ["Python", "pandas", "Power BI", "Django", "SQLite", "scikit-learn", "Streamlit", "Flask", "Bootstrap", "SQL", "Excel", "Tableau", "Git"]
   },
   {
     "name": "imran-no-work-experience",
@@ -291,7 +293,8 @@
       "EXTRA-CURRICULARS": "achievements",
       "INTERESTS": null
     },
-    "experience_years": null
+    "experience_years": null,
+    "skills": ["C++", "Python", "Go", "SQL", "Linux", "Git", "Redis", "Load Testing", "Alpha-Beta Pruning", "Operating Systems", "Computer Networks"]
   },
   {
     "name": "nandita-software-engineer",
@@ -322,7 +325,8 @@
       "Education": "education",
       "Awards": "achievements"
     },
-    "experience_years": 2.83
+    "experience_years": 2.83,
+    "skills": ["Java", "Spring", "PostgreSQL", "Apache Kafka", "JUnit", "Docker", "Kubernetes", "REST APIs"]
   },
   {
     "name": "devashish-career-switch-analyst",
@@ -352,7 +356,8 @@
       "KEY SKILLS": "skills",
       "PROJECT WORK": "projects"
     },
-    "experience_years": 2.0
+    "experience_years": 2.0,
+    "skills": ["Data Analytics", "Excel", "VBA", "SQL", "Python", "Tableau", "Statistics", "Root Cause Analysis", "Demand Forecasting"]
   },
   {
     "name": "farah-inline-headings-bca",
@@ -386,7 +391,8 @@
       "Languages": null,
       "Links": null
     },
-    "experience_years": 0.42
+    "experience_years": 0.42,
+    "skills": ["HTML", "CSS", "JavaScript", "React", "Figma", "Git", "Communication", "Teamwork", "Web Accessibility", "Responsive Web Design"]
   },
   {
     "name": "karthik-ece-two-internships",
@@ -420,7 +426,8 @@
       "Leadership & Activities": "achievements",
       "Hobbies": null
     },
-    "experience_years": 0.5
+    "experience_years": 0.5,
+    "skills": ["C", "STM32", "Device Drivers", "TensorFlow", "Convolutional Neural Networks", "C++", "Python", "OpenCV", "MATLAB", "Git", "PID Control", "Arduino"]
   },
   {
     "name": "meghna-junior-systems-engineer",
@@ -458,7 +465,8 @@
       "Key Projects": "projects",
       "References": null
     },
-    "experience_years": 1.25
+    "experience_years": 1.25,
+    "skills": ["Linux", "Bash", "CI/CD", "GitHub Actions", "AWS", "Terraform", "Docker", "Kubernetes", "Python"]
   }
 ]
 }

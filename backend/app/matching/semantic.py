@@ -7,6 +7,7 @@ from typing import Literal
 import numpy as np
 
 from app.extraction.contact import EMAIL, PHONE
+from app.extraction.skills import affirmed
 from app.matching.skills import evidence_line
 from app.scoring.quality import BULLET
 
@@ -75,7 +76,8 @@ def work_lines(text: str, sections: dict[str, str]) -> list[str]:
         return [
             line.strip(" •▪●‣◦*-")
             for line in lines
-            if len(line.split()) >= MIN_LINE_WORDS
+            # A line that only says what was never done is not experience.
+            if len(affirmed(line).split()) >= MIN_LINE_WORDS
             and not EMAIL.search(line)
             and not PHONE.search(line)
         ]
