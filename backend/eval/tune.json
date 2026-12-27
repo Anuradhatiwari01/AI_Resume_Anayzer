@@ -1,0 +1,579 @@
+{
+  "jobs": [
+    {
+      "name": "backend-plain",
+      "text": [
+        "Backend Developer",
+        "Required: Python, FastAPI, SQL, Docker, REST APIs.",
+        "You have 2+ years of experience building services.",
+        "Preferred: AWS, Redis."
+      ],
+      "required": ["Python", "FastAPI", "SQL", "Docker", "REST APIs"],
+      "preferred": ["AWS", "Redis"],
+      "min_years": 2
+    },
+    {
+      "name": "or-in-sentences",
+      "text": [
+        "Software Engineering Intern",
+        "Requirements:",
+        "- Strong programming skills in Python or Java",
+        "- Experience with a cloud platform such as AWS, GCP or Azure",
+        "- Good knowledge of Data Structures and OOP",
+        "- Familiarity with Git"
+      ],
+      "required": ["Python | Java", "AWS | GCP | Azure", "Data Structures", "OOP", "Git"],
+      "preferred": [],
+      "min_years": null
+    },
+    {
+      "name": "or-in-one-line",
+      "text": [
+        "Junior Software Developer",
+        "Required: Python or Java or Go, and MySQL or PostgreSQL.",
+        "Preferred: React or Angular."
+      ],
+      "required": ["Python | Java | Go", "MySQL | PostgreSQL"],
+      "preferred": ["React | Angular"],
+      "min_years": null
+    },
+    {
+      "name": "not-needed",
+      "text": [
+        "Python Developer Intern",
+        "You will write automation scripts in Python.",
+        "Basic SQL is required.",
+        "No Java experience is needed.",
+        "Knowledge of Docker is not required."
+      ],
+      "required": ["Python", "SQL"],
+      "preferred": [],
+      "min_years": null
+    },
+    {
+      "name": "about-the-company",
+      "text": [
+        "Data Engineering Intern",
+        "About the company: our platform runs on Kafka, Kubernetes and Scala.",
+        "What we need:",
+        "- Solid SQL",
+        "- Python scripting",
+        "- Interest in ETL pipelines"
+      ],
+      "required": ["SQL", "Python", "ETL"],
+      "preferred": [],
+      "min_years": null
+    },
+    {
+      "name": "product-description",
+      "text": [
+        "Analytics Intern",
+        "Our product is a React and Node.js dashboard used by 200 shops.",
+        "Our engineering team deploys it with Docker on AWS.",
+        "Your role",
+        "- Query sales data with SQL",
+        "- Build reports in Excel and Power BI"
+      ],
+      "required": ["SQL", "Excel", "Power BI"],
+      "preferred": [],
+      "min_years": null
+    },
+    {
+      "name": "bring-after-nice-to-have",
+      "text": [
+        "Backend Engineer",
+        "Nice to have:",
+        "- Kafka",
+        "- Redis",
+        "What you will bring:",
+        "- Java and Spring Boot",
+        "- PostgreSQL",
+        "- REST APIs"
+      ],
+      "required": ["Java", "Spring", "PostgreSQL", "REST APIs"],
+      "preferred": ["Kafka", "Redis"],
+      "min_years": null
+    },
+    {
+      "name": "bonus-heading",
+      "text": [
+        "Frontend Engineer",
+        "Requirements:",
+        "- React and TypeScript",
+        "- HTML, CSS and Git",
+        "- 1+ years of experience",
+        "Bonus points:",
+        "- Next.js",
+        "- Tailwind CSS"
+      ],
+      "required": ["React", "TypeScript", "HTML", "CSS", "Git"],
+      "preferred": ["Next.js", "Tailwind CSS"],
+      "min_years": 1
+    },
+    {
+      "name": "plus-in-a-sentence",
+      "text": [
+        "DevOps Trainee",
+        "We are looking for someone comfortable with Linux and Git.",
+        "Experience with Jenkins is a plus.",
+        "Kubernetes knowledge would be a bonus, and so would Terraform."
+      ],
+      "required": ["Linux", "Git"],
+      "preferred": ["Jenkins", "Kubernetes", "Terraform"],
+      "min_years": null
+    },
+    {
+      "name": "taught-on-the-job",
+      "text": [
+        "Cloud Intern",
+        "Required skills: Linux, Python, Communication",
+        "You will learn Kubernetes and Terraform on the job; training is provided."
+      ],
+      "required": ["Linux", "Python", "Communication"],
+      "preferred": [],
+      "min_years": null
+    },
+    {
+      "name": "newer-tools",
+      "text": [
+        "Full Stack Developer",
+        "Must have:",
+        "- Java, Hibernate and Spring Boot",
+        "- Authentication with OAuth and JWT",
+        "- React with Vite",
+        "Good to have: Prometheus, Grafana."
+      ],
+      "required": ["Java", "Hibernate", "Spring", "OAuth", "JWT", "React", "Vite"],
+      "preferred": ["Prometheus", "Grafana"],
+      "min_years": null
+    },
+    {
+      "name": "duties-only",
+      "text": [
+        "Software Developer",
+        "Responsibilities:",
+        "- Build screens in React and TypeScript",
+        "- Write services in Go",
+        "- Keep our PostgreSQL tables fast",
+        "We expect 1 to 3 years of experience."
+      ],
+      "required": ["React", "TypeScript", "Go", "PostgreSQL"],
+      "preferred": [],
+      "min_years": 1
+    },
+    {
+      "name": "years-in-words",
+      "text": [
+        "Backend Developer",
+        "You bring at least three years of professional experience.",
+        "Required: C#, .NET, Azure."
+      ],
+      "required": ["C#", ".NET", "Azure"],
+      "preferred": [],
+      "min_years": 3
+    },
+    {
+      "name": "years-without-the-word",
+      "text": [
+        "Platform Engineer",
+        "Minimum of 4 years in backend development.",
+        "Required: Go, gRPC, Microservices."
+      ],
+      "required": ["Go", "gRPC", "Microservices"],
+      "preferred": [],
+      "min_years": 4
+    },
+    {
+      "name": "years-only-preferred",
+      "text": [
+        "Junior QA Engineer",
+        "Required: Selenium, Java, Unit testing.",
+        "2 years of experience is preferred but not required.",
+        "We were founded 9 years ago."
+      ],
+      "required": ["Selenium", "Java", "Unit testing"],
+      "preferred": [],
+      "min_years": null
+    },
+    {
+      "name": "ml-fresher",
+      "text": [
+        "Machine Learning Intern",
+        "Eligibility: students and freshers, 0-1 years of experience.",
+        "Skills required",
+        "- Python, NumPy, pandas, scikit-learn",
+        "- Machine Learning fundamentals",
+        "Desirable",
+        "- PyTorch or TensorFlow"
+      ],
+      "required": ["Python", "NumPy", "pandas", "scikit-learn", "Machine Learning"],
+      "preferred": ["PyTorch | TensorFlow"],
+      "min_years": 0
+    },
+    {
+      "name": "everyday-words",
+      "text": [
+        "Support Engineer",
+        "You excel under pressure and express real curiosity about how things work.",
+        "You are happy to go the extra mile and react quickly to incidents.",
+        "Required: Linux, SQL."
+      ],
+      "required": ["Linux", "SQL"],
+      "preferred": [],
+      "min_years": null
+    }
+  ],
+  "resumes": [
+    {
+      "name": "standard",
+      "text": [
+        "Test Person One",
+        "one@example.com",
+        "Summary",
+        "Backend developer who likes small, fast services.",
+        "Experience",
+        "Backend Engineer, Example Labs, Jan 2023 - Dec 2024",
+        "- Built REST APIs with Python and FastAPI",
+        "- Cut query time by 40% with better indexes",
+        "Education",
+        "B.Tech in Computer Science, 2022",
+        "Skills",
+        "Python, FastAPI, SQL, Docker",
+        "Projects",
+        "URL shortener with Redis caching"
+      ],
+      "headings": {
+        "Summary": "summary",
+        "Experience": "experience",
+        "Education": "education",
+        "Skills": "skills",
+        "Projects": "projects"
+      },
+      "experience_years": 2.0
+    },
+    {
+      "name": "internship-and-skills-summary",
+      "text": [
+        "Test Person Two",
+        "two@example.com",
+        "Education",
+        "B.Sc Computer Science, 2025",
+        "Internship Experience",
+        "Software Intern, Sample Systems, Jan'23 - Mar'24",
+        "- Wrote Java services for billing",
+        "- Added 80 unit tests",
+        "Skills Summary",
+        "Java, Spring Boot, MySQL",
+        "Projects",
+        "Library management system"
+      ],
+      "headings": {
+        "Education": "education",
+        "Internship Experience": "experience",
+        "Skills Summary": "skills",
+        "Projects": "projects"
+      },
+      "experience_years": 1.25
+    },
+    {
+      "name": "technical-proficiency",
+      "text": [
+        "Test Person Three",
+        "three@example.com",
+        "Career Objective",
+        "Looking for a software engineering internship.",
+        "Academic Qualifications",
+        "B.E. Information Technology, 2023 - 2027",
+        "Technical Proficiency",
+        "Languages: C++, Python",
+        "Tools: Git, Linux",
+        "Work Experiences",
+        "Teaching Assistant, 2023 - 25",
+        "- Helped 60 students with data structures"
+      ],
+      "headings": {
+        "Career Objective": "summary",
+        "Academic Qualifications": "education",
+        "Technical Proficiency": "skills",
+        "Work Experiences": "experience"
+      },
+      "experience_years": 2.0
+    },
+    {
+      "name": "apostrophe-years",
+      "text": [
+        "Test Person Fifteen",
+        "fifteen@example.com",
+        "Experience",
+        "Research Intern, Sample Systems, Jan'23 - Mar'24",
+        "- Measured how fast 4 parsers run",
+        "Skills",
+        "Python, Git"
+      ],
+      "headings": {
+        "Experience": "experience",
+        "Skills": "skills"
+      },
+      "experience_years": 1.25
+    },
+    {
+      "name": "two-digit-end-year",
+      "text": [
+        "Test Person Sixteen",
+        "sixteen@example.com",
+        "Experience",
+        "Tutor, Example Labs, 2023 - 25",
+        "- Taught 25 students to program",
+        "Skills",
+        "Java, SQL"
+      ],
+      "headings": {
+        "Experience": "experience",
+        "Skills": "skills"
+      },
+      "experience_years": 2.0
+    },
+    {
+      "name": "full-dates",
+      "text": [
+        "Test Person Four",
+        "four@example.com",
+        "Experience",
+        "Web Intern, Demo Works, 15 May 2024 - 15 Jul 2024",
+        "- Built a booking form in React",
+        "Education",
+        "BCA, 2025",
+        "Skills",
+        "React, JavaScript, CSS"
+      ],
+      "headings": {
+        "Experience": "experience",
+        "Education": "education",
+        "Skills": "skills"
+      },
+      "experience_years": 0.25
+    },
+    {
+      "name": "overlapping-jobs",
+      "text": [
+        "Test Person Five",
+        "five@example.com",
+        "Work Experience",
+        "Developer, Sample Systems, Jan 2022 - Dec 2023",
+        "- Maintained the order service",
+        "Freelance Developer, Jun 2023 - May 2024",
+        "- Built 5 shop websites",
+        "Skills",
+        "PHP, Laravel, MySQL",
+        "Education",
+        "MCA, 2021"
+      ],
+      "headings": {
+        "Work Experience": "experience",
+        "Skills": "skills",
+        "Education": "education"
+      },
+      "experience_years": 2.42
+    },
+    {
+      "name": "fresher-with-dated-projects",
+      "text": [
+        "Test Person Six",
+        "six@example.com",
+        "Education",
+        "B.Tech Computer Science, 2023 - 2027",
+        "Projects",
+        "Chess engine, Jan 2025 - Apr 2025",
+        "- Searches 4 moves ahead",
+        "Expense tracker, Jun 2025 - Jul 2025",
+        "Technical Skills",
+        "C++, Python, SQLite"
+      ],
+      "headings": {
+        "Education": "education",
+        "Projects": "projects",
+        "Technical Skills": "skills"
+      },
+      "experience_years": null
+    },
+    {
+      "name": "inline-headings",
+      "text": [
+        "Test Person Seven",
+        "seven@example.com",
+        "Summary: Final-year student who enjoys data work.",
+        "Skills: Python, SQL, pandas",
+        "Education: B.Sc Statistics, 2026",
+        "Experience",
+        "Data Intern, Demo Works, Jun 2025 - Aug 2025",
+        "- Cleaned 3 sales datasets"
+      ],
+      "headings": {
+        "Summary": "summary",
+        "Skills": "skills",
+        "Education": "education",
+        "Experience": "experience"
+      },
+      "experience_years": 0.25
+    },
+    {
+      "name": "other-headings-after-skills",
+      "text": [
+        "Test Person Eight",
+        "eight@example.com",
+        "Experience",
+        "Support Engineer, Example Labs, Mar 2024 - Feb 2025",
+        "- Closed 300 tickets",
+        "Skills",
+        "Linux, SQL, Jira",
+        "Languages Known",
+        "English, Hindi",
+        "Interests",
+        "Cricket and reading"
+      ],
+      "headings": {
+        "Experience": "experience",
+        "Skills": "skills",
+        "Languages Known": null,
+        "Interests": null
+      },
+      "experience_years": 1.0
+    },
+    {
+      "name": "capital-headings",
+      "text": [
+        "TEST PERSON NINE",
+        "nine@example.com",
+        "PROFILE",
+        "Mobile developer.",
+        "WORK EXPERIENCE",
+        "Android Developer, Sample Systems, Aug 2025 - Present",
+        "- Shipped 2 apps in Kotlin",
+        "TECHNICAL SKILLS",
+        "Kotlin, Android, Firebase",
+        "ACHIEVEMENTS",
+        "Winner, college hackathon"
+      ],
+      "headings": {
+        "PROFILE": "summary",
+        "WORK EXPERIENCE": "experience",
+        "TECHNICAL SKILLS": "skills",
+        "ACHIEVEMENTS": "achievements"
+      },
+      "experience_years": 1.42
+    },
+    {
+      "name": "numeric-months",
+      "text": [
+        "Test Person Ten",
+        "ten@example.com",
+        "Employment History",
+        "QA Intern, Demo Works, 06/2024 - 12/2024",
+        "- Wrote 120 Selenium tests",
+        "Education",
+        "B.Tech, 2025",
+        "Certifications & Courses",
+        "Software testing foundation",
+        "Positions of Responsibility",
+        "Coordinator, coding club"
+      ],
+      "headings": {
+        "Employment History": "experience",
+        "Education": "education",
+        "Certifications & Courses": "certifications",
+        "Positions of Responsibility": "achievements"
+      },
+      "experience_years": 0.58
+    },
+    {
+      "name": "coursework-and-training",
+      "text": [
+        "Test Person Eleven",
+        "eleven@example.com",
+        "Education",
+        "B.Tech Electronics, 2026",
+        "Relevant Coursework",
+        "Operating systems, computer networks",
+        "Training",
+        "Python bootcamp, 6 weeks",
+        "Academic Projects",
+        "Home automation with a mobile app",
+        "Areas of Interest",
+        "Embedded systems"
+      ],
+      "headings": {
+        "Education": "education",
+        "Training": "certifications",
+        "Academic Projects": "projects",
+        "Areas of Interest": null
+      },
+      "experience_years": null
+    },
+    {
+      "name": "month-names-in-full",
+      "text": [
+        "Test Person Twelve",
+        "twelve@example.com",
+        "Professional Experience",
+        "Analyst, Example Labs, January 2024 to September 2024",
+        "- Built 10 Tableau dashboards",
+        "Analyst, Sample Systems, November 2024 to December 2025",
+        "- Automated a weekly report with Python",
+        "Key Skills",
+        "Tableau, Python, Excel",
+        "Awards",
+        "Employee of the quarter"
+      ],
+      "headings": {
+        "Professional Experience": "experience",
+        "Key Skills": "skills",
+        "Awards": "achievements"
+      },
+      "experience_years": 1.92
+    },
+    {
+      "name": "leadership-and-volunteering",
+      "text": [
+        "Test Person Thirteen",
+        "thirteen@example.com",
+        "About Me",
+        "Second-year student learning web development.",
+        "Education",
+        "B.Sc Computer Science, 2028",
+        "Tech Stack",
+        "HTML, CSS, JavaScript",
+        "Volunteering",
+        "Taught basic computing to 30 school children",
+        "Leadership Experience",
+        "Lead of the web club"
+      ],
+      "headings": {
+        "About Me": "summary",
+        "Education": "education",
+        "Tech Stack": "skills",
+        "Volunteering": "achievements",
+        "Leadership Experience": "achievements"
+      },
+      "experience_years": null
+    },
+    {
+      "name": "short-month-ranges",
+      "text": [
+        "Test Person Fourteen",
+        "fourteen@example.com",
+        "Internships",
+        "Intern, Demo Works, May - Jul 2025",
+        "- Added a search page in Vue.js",
+        "Intern, Example Labs, Dec 2025 - Feb 2026",
+        "- Wrote REST APIs with Django",
+        "Skills & Tools",
+        "Vue.js, Django, Git"
+      ],
+      "headings": {
+        "Internships": "experience",
+        "Skills & Tools": "skills"
+      },
+      "experience_years": 0.5
+    }
+  ]
+}
