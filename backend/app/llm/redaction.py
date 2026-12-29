@@ -4,7 +4,7 @@ import re
 
 from app.extraction.contact import EMAIL, PHONE
 from app.extraction.sections import OTHER_HEADING, PATTERNS
-from app.extraction.skills import find_skills
+from app.extraction.skills import PERSON_NAMES, find_skills, is_skill
 
 # Web addresses, with or without "https://". One-letter labels are left out for "B.Com",
 # and endings in capitals for "Socket.IO".
@@ -23,6 +23,10 @@ PERSONAL_LINE = re.compile(
     re.IGNORECASE,
 )
 NOT_A_NAME = {"resume", "curriculum vitae", "cv"}
+# A headline such as "Ruby Developer", which is not a person called Ruby.
+JOB_TITLE = re.compile(
+    r"\b(?:developer|engineer|intern|student|programmer|analyst)\b", re.IGNORECASE
+)
 # Lines before the first heading hold the name, contact details and address.
 MAX_HEADER_LINES = 6
 # Without any heading, fewer lines are dropped, so that the content survives.
@@ -37,10 +41,18 @@ def mask(text: str) -> str:
     """Hide email addresses, phone numbers and links."""
 
     def link(match: re.Match[str]) -> str:
-        # "Asp.net" looks like an address but is a skill.
-        return match[0] if find_skills(match[0], match[0]) else "[link]"
+        # "Asp.net" looks like an address but is a skill. A profile link that only
+        # holds a skill's name, such as ".../ruby-sharma", is still a link.
+        parts = match[0].rstrip(".,;:)").split("/")
+        return match[0] if all(map(is_skill, parts)) else "[link]"
 
     return PHONE.sub("[phone]", LINK.sub(link, EMAIL.sub("[email]", text)))
+
+
+def _is_skill_line(line: str) -> bool:
+    """Whether the line names a skill, so that it is not the person's name."""
+    skills = set(find_skills(line, line))
+    return bool(skills - PERSON_NAMES) or bool(skills and JOB_TITLE.search(line))
 
 
 def _name_words(lines: list[str]) -> list[str]:
@@ -54,7 +66,7 @@ def _name_words(lines: list[str]) -> list[str]:
             and line.lower() not in NOT_A_NAME
             and not _is_heading(line)
             and not OTHER_HEADING.match(line)
-            and not find_skills(line, line)
+            and not _is_skill_line(line)
         ):
             return words
     return []

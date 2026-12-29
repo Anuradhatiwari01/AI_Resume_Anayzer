@@ -8,13 +8,14 @@ MAX_EVIDENCE_CHARS = 160
 
 # Using the tool on the right shows the skill on the left.
 IMPLIED_BY = {
-    "SQL": ["PostgreSQL", "MySQL", "SQLite"],
+    "SQL": ["PostgreSQL", "MySQL", "SQLite", "MariaDB"],
     "JavaScript": ["TypeScript"],
     "Python": ["Django", "Flask", "FastAPI"],
-    "React": ["Next.js"],
+    "React": ["Next.js", "React Native"],
+    "Vue.js": ["Nuxt.js"],
     "Node.js": ["Express"],
     "CSS": ["Tailwind CSS", "Sass"],
-    "Git": ["GitHub", "GitLab"],
+    "Git": ["GitHub", "GitLab", "Bitbucket"],
 }
 
 

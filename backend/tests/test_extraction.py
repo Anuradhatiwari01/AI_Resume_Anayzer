@@ -6,7 +6,15 @@ import pytest
 from app.extraction.education import find_degrees
 from app.extraction.experience import experience_years
 from app.extraction.sections import split_sections
-from app.extraction.skills import find_skills
+from app.extraction.skills import (
+    AMBIGUOUS,
+    CAPITALISED,
+    KINDS,
+    PERSON_NAMES,
+    _skills,
+    find_skills,
+)
+from app.matching.skills import IMPLIED_BY
 from app.parsing import clean_text
 from app.pipeline import read_resume
 
@@ -110,6 +118,49 @@ def test_relevant_coursework_stays_with_the_studies_and_its_skills_count():
 )
 def test_finds_skills_and_aliases_without_partial_matches(text, expected):
     assert find_skills(text) == expected
+
+
+def test_every_name_and_alias_is_found():
+    for name, aliases in _skills().items():
+        for term in (name, *aliases):
+            assert name in find_skills(term, term), term
+
+
+def test_the_word_lists_name_only_dictionary_skills():
+    names = set(_skills())
+    terms = [term for name, aliases in _skills().items() for term in (name, *aliases)]
+
+    assert len(terms) == len({term.casefold() for term in terms})
+    assert AMBIGUOUS | CAPITALISED <= set(terms)
+    assert PERSON_NAMES <= names
+    assert set().union(*KINDS, *IMPLIED_BY.values(), IMPLIED_BY) <= names
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("Java, Hibernate, OAuth2.0 and JWT", ["Java", "Hibernate", "OAuth", "JWT"]),
+        ("Dashboards in Grafana over Prometheus", ["Prometheus", "Grafana"]),
+        ("Front end built with Vite", ["Vite"]),
+        ("Wrote bash scripts for a MS SQL server", ["Bash", "SQL", "SQL Server"]),
+        ("A React-Native app", ["React Native"]),
+        ("React and React Native", ["React", "React Native"]),
+    ],
+)
+def test_finds_the_newer_skills(text, expected):
+    assert find_skills(text) == expected
+
+
+def test_new_english_words_do_not_count_in_plain_sentences():
+    prose = (
+        "At the helm of a hive of activity, a real looker with a swagger and a svelte "
+        "mongoose would hibernate, then bash on with unity over a mocha and a cucumber "
+        "sandwich at the confluence, as julia the maven sat by a tomcat."
+    )
+
+    assert find_skills(prose) == []
+    listed = "hibernate, swagger, Helm, Unity, Julia"
+    assert set(find_skills("", listed)) == {"Hibernate", "Swagger", "Helm", "Unity", "Julia"}
 
 
 def test_ambiguous_words_count_only_in_the_skills_section():
