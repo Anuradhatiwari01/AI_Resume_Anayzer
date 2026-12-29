@@ -24,7 +24,8 @@ def find_by_input(session: Session, owner_hash: str, input_hash: str) -> Report 
     return Report.model_validate(row.report) if row else None
 
 
-def save(session: Session, report: Report, owner_hash: str, input_hash: str) -> None:
+def save(session: Session, report: Report, owner_hash: str, input_hash: str) -> uuid.UUID:
+    """Store the report and return its id: the older one when this input was saved before."""
     values = {
         "id": report.id,
         "owner_hash": owner_hash,
@@ -38,12 +39,18 @@ def save(session: Session, report: Report, owner_hash: str, input_hash: str) -> 
         "created_at": report.created_at,
         "expires_at": report.created_at + RETENTION,
     }
-    # An expired row not yet purged, or two identical uploads at once, is replaced.
+    # A row with the same input (incomplete, expired or saved a moment ago) is replaced
+    # but keeps its id, so links already given out still open.
     statement = insert(Analysis).values(values)
-    session.execute(
-        statement.on_conflict_do_update(index_elements=["owner_hash", "input_hash"], set_=values)
+    new = statement.excluded
+    keep_id = new.report.concat(func.jsonb_build_object("id", Analysis.id))
+    statement = statement.on_conflict_do_update(
+        index_elements=["owner_hash", "input_hash"],
+        set_={**{name: new[name] for name in values if name != "id"}, "report": keep_id},
     )
+    stored_id = session.scalar(statement.returning(Analysis.id))
     session.commit()
+    return stored_id
 
 
 def list_recent(session: Session, owner_hash: str, limit: int) -> list[Analysis]:

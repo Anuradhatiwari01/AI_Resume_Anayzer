@@ -21,7 +21,7 @@ PostgreSQL, changed only through Alembic migrations (LF line endings). No files 
 Indexes:
 
 - `(owner_hash, created_at desc)` for history.
-- Unique `(owner_hash, input_hash)`, for reuse. Saving replaces an expired row, or a report made without the embedding model or the LLM.
+- Unique `(owner_hash, input_hash)`, for reuse. Saving the same input again (an expired row, a report made without the embedding model or the LLM, or an identical upload at the same time) replaces the row but keeps its `id`, in the column and in `report`.
 - `(expires_at)` for cleanup.
 
 ## llm_usage
