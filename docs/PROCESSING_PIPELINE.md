@@ -26,6 +26,14 @@ job description -> job facts ---------------------------------+
 | 10 | Recommend | Rules from failed checks and missing skills, then LLM suggestions marked as AI | |
 | 11 | Save | Report only; file and text are discarded | `INTERNAL` |
 
+## Resume headings
+
+A heading is a line on its own, or "Heading: content", from a fixed list in `app/extraction/sections.py`.
+
+- "Interests", "Languages Known" and "Areas of Interest" belong to no section: they end the one above. Written as "Languages Known: C, Python", with skills on the same line, it stays where it is.
+- "Relevant Coursework" is not a heading. It is part of the section above, usually education, and its skills are counted.
+- Redaction does not treat the three headings of no section as headings, so they never shorten the removed top lines or end a personal details section.
+
 ## Negation and choices
 
 **Negated skills** are ignored in the job, the resume and the AI notes. Only the skill list beside one of these phrases is dropped:

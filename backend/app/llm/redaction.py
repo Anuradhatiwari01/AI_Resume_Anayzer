@@ -3,7 +3,7 @@
 import re
 
 from app.extraction.contact import EMAIL, PHONE
-from app.extraction.sections import PATTERNS
+from app.extraction.sections import OTHER_HEADING, PATTERNS
 from app.extraction.skills import find_skills
 
 # Web addresses, with or without "https://". One-letter labels are left out for "B.Com",
@@ -53,6 +53,7 @@ def _name_words(lines: list[str]) -> list[str]:
             and all(w[0].isupper() and all(c.isalpha() or c in ".'’-" for c in w) for w in words)
             and line.lower() not in NOT_A_NAME
             and not _is_heading(line)
+            and not OTHER_HEADING.match(line)
             and not find_skills(line, line)
         ):
             return words

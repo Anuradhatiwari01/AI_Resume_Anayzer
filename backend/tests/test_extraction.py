@@ -8,6 +8,7 @@ from app.extraction.experience import experience_years
 from app.extraction.sections import split_sections
 from app.extraction.skills import find_skills
 from app.parsing import clean_text
+from app.pipeline import read_resume
 
 TODAY = date(2026, 6, 15)
 
@@ -32,6 +33,9 @@ def test_splits_sections_including_inline_content():
         ("Skills Summary", "skills"),
         ("Technical Proficiency", "skills"),
         ("Academic Qualifications", "education"),
+        ("Training", "certifications"),
+        ("Volunteering", "achievements"),
+        ("Leadership Experience", "achievements"),
     ],
 )
 def test_reads_other_ways_to_write_a_heading(heading, section):
@@ -47,10 +51,52 @@ def test_reads_other_ways_to_write_a_heading(heading, section):
         "Skills summary of the whole team",
         "Technical proficiency in Python",
         "Academic qualifications are listed on request",
+        "Training new joiners took two weeks",
+        "Volunteering at a shelter taught me patience",
+        "Leadership experience gained in college",
     ],
 )
 def test_an_ordinary_sentence_is_not_a_heading(line):
     assert split_sections(line) == {}
+
+
+@pytest.mark.parametrize(
+    "heading",
+    [
+        "Interests",
+        "Languages Known",
+        "Areas of Interest",
+        "Area of Interest:",
+        "Interests & Hobbies",
+        "Languages Known: English, Hindi",
+    ],
+)
+def test_a_heading_of_no_section_ends_the_one_above(heading):
+    text = f"Skills\nLinux\n{heading}\nChess\nEducation\nB.Sc"
+
+    assert split_sections(text) == {"skills": "Linux", "education": "B.Sc"}
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        "Interests include chess and music",
+        "Languages known to me are English and Hindi",
+        "Areas of interest are listed below",
+        "Languages Known: C, Python",  # a label inside the section, not a heading
+    ],
+)
+def test_a_line_that_stays_in_its_section(line):
+    assert split_sections(f"Skills\n{line}\nGit") == {"skills": f"{line}\nGit"}
+
+
+def test_relevant_coursework_stays_with_the_studies_and_its_skills_count():
+    text = "Education\nB.Tech\nRelevant Coursework\nSQL, Git"
+
+    sections = split_sections(text)
+
+    assert sections == {"education": "B.Tech\nRelevant Coursework\nSQL, Git"}
+    assert read_resume(text, sections, TODAY).skills == ["SQL", "Git"]
 
 
 @pytest.mark.parametrize(
@@ -115,7 +161,17 @@ def test_a_range_of_numbers_is_not_experience(text):
 
 @pytest.mark.parametrize(
     "start",
-    ["jan ", "jan'", "jan -", "may - jul ", "15 ", "2023 -", "2023 - 25 ", "skills summary &"],
+    [
+        "jan ",
+        "jan'",
+        "jan -",
+        "may - jul ",
+        "15 ",
+        "2023 -",
+        "2023 - 25 ",
+        "skills summary &",
+        "areas of interest: ",
+    ],
 )
 def test_a_crafted_long_line_is_read_quickly(start):
     # The longest text accepted from a file, as repeats and as one long gap.

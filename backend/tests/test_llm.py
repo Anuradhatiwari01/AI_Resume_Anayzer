@@ -144,6 +144,42 @@ def test_a_heading_above_the_name_is_not_taken_for_the_name():
     assert redact_resume(text) == "Technical Proficiency\n[name]\nPython"
 
 
+@pytest.mark.parametrize("heading", ["Training", "Volunteering", "Leadership Experience"])
+def test_redaction_reads_the_new_section_headings(heading):
+    content = f"{heading}\nRan a weekend workshop."
+    text = f"Priya Sharma\n12 Park Road\nPune 411001\n{content}"
+
+    assert redact_resume(text) == content
+    # It also ends a personal part, so the content after one is kept.
+    assert redact_resume(f"{text}\nPersonal Details\nHometown: Pune\n{content}") == (
+        f"{content}\n{content}"
+    )
+
+
+@pytest.mark.parametrize("heading", ["Interests", "Languages Known", "Areas of Interest"])
+def test_a_heading_of_no_section_lets_no_personal_details_through(heading):
+    work = "Experience\nBuilt the billing service."
+    # Below the name: it must not stop the header from being removed.
+    above = f"Priya Sharma\n{heading}\nChess\n12 Park Road\nPune 411001\n{work}"
+    # Among personal details: it must not end that part.
+    inside = f"{work}\nPersonal Details\nHometown: Pune\n{heading}\nChess\n12 Park Road"
+
+    assert redact_resume(above) == work
+    assert redact_resume(inside) == work
+    # Anywhere else it is ordinary content.
+    later = f"{work}\n{heading}\nchess and cricket"
+    assert redact_resume(later) == later
+
+
+def test_a_heading_of_no_section_is_not_taken_for_the_name():
+    text = (
+        "Experience\nWorked with well known clients.\nWrote guides.\nRan tests.\n"
+        "Languages Known\nEnglish"
+    )
+
+    assert redact_resume(text) == text
+
+
 def test_adds_advice_without_changing_the_score(api):
     without = upload(api)
     assert without["ai"]["status"] == "off"

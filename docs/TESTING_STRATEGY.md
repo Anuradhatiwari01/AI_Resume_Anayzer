@@ -67,7 +67,7 @@ Resumes:
 
 ### Baseline
 
-Recorded on 2026-12-30, after more resume headings and date formats were read (scoring version 6). 34 tune and 16 held-out cases.
+Recorded on 2026-12-30, after headings such as "Training" and "Interests" were read (scoring version 7). 34 tune and 16 held-out cases.
 
 | Measure (%) | Tune | Held out |
 |---|---|---|
@@ -75,10 +75,10 @@ Recorded on 2026-12-30, after more resume headings and date formats were read (s
 | Required skills recall | 90.2 | 83.8 |
 | Preferred skills precision | 100.0 | 62.5 |
 | Preferred skills recall | 84.6 | 25.0 |
-| Resume skills precision | 96.3 | 94.4 |
+| Resume skills precision | 98.1 | 94.4 |
 | Resume skills recall | 94.5 | 77.0 |
-| Resume sections precision | 87.2 | 61.6 |
-| Resume sections recall | 96.5 | 75.8 |
+| Resume sections precision | 100.0 | 62.7 |
+| Resume sections recall | 100.0 | 75.8 |
 | Job years right | 88.2 | 100.0 |
 | Resume years right | 100.0 | 75.0 |
 
