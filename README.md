@@ -11,7 +11,7 @@ It runs on free hosting, so the first visit after a quiet spell takes about a mi
 
 - **Upload** a PDF or DOCX resume, with or without a job description.
 - **Explainable score:** every part shows its weight and its evidence.
-- **Skill matching** with a dictionary of 116 skills, their aliases and implied skills (PostgreSQL proves SQL).
+- **Skill matching** with a dictionary of 195 skills, their aliases and implied skills (PostgreSQL proves SQL).
 - **Matching by meaning:** job duties are compared with experience lines using a local embedding model.
 - **AI suggestions** from an LLM. They never change the score.
 - **History** without sign-up: reopen or delete reports for 30 days.

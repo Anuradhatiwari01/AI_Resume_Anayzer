@@ -34,6 +34,16 @@ A heading is a line on its own, or "Heading: content", from a fixed list in `app
 - "Relevant Coursework" is not a heading. It is part of the section above, usually education, and its skills are counted.
 - Redaction does not treat the three headings of no section as headings, so they never shorten the removed top lines or end a personal details section.
 
+## Skills dictionary
+
+`app/data/skills.json` maps each skill to its other names. A skill counts when it is written as a whole word, and "React Native" is not also "React".
+
+- **Words that are also English** ("Go", "Excel", "Helm") count only in a skills section or a job's list, written with that capital.
+- **Words seldom written with a capital otherwise** ("Hibernate", "Swagger", "Bash") count anywhere with the capital, and in a skills section in any case.
+- **Words that are also a person's name or initial** ("Ruby", "Julia", "R") do not stop the first line from being removed as the name before the LLM call.
+
+The word lists are in `app/extraction/skills.py`.
+
 ## Negation and choices
 
 **Negated skills** are ignored in the job, the resume and the AI notes. Only the skill list beside one of these phrases is dropped:

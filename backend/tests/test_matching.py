@@ -4,10 +4,11 @@ from pathlib import Path
 
 import pytest
 
-from app.extraction.skills import affirmed, find_skills
+from app.extraction.skills import affirmed, find_skills, mentions
 from app.jobs import analyze_job
 from app.llm.checking import Reply, check
 from app.matching.semantic import work_lines
+from app.matching.skills import match_skills
 from app.pipeline import analyze
 from tests.files import make_docx
 
@@ -228,11 +229,11 @@ def test_other_uses_of_no_and_not_keep_the_skill(text, skills):
 
 
 def test_a_line_about_what_was_never_done_is_not_experience():
-    sections = {"experience": "I have never used Docker.\nBuilt the site without using jQuery"}
+    sections = {"experience": "I have never used Docker.\nBuilt the site without using templates"}
 
     lines = work_lines("", sections)
 
-    assert lines == ["Built the site without using jQuery"]
+    assert lines == ["Built the site without using templates"]
 
 
 def test_ai_notes_do_not_bring_a_negated_skill_back():
@@ -351,3 +352,18 @@ def test_a_crafted_job_line_is_read_quickly(text):
     analyze_job(text)
 
     assert time.perf_counter() - start < 5
+
+
+def test_react_native_is_not_read_as_react():
+    facts = analyze_job("Requirements:\n- React Native and Node.js")
+
+    assert facts.required == [("React Native",), ("Node.js",)]
+    assert not mentions("Built a React Native app", "react")
+
+
+def test_react_native_work_still_shows_react():
+    text = "Built a React Native app for a campus"
+
+    matched, _ = match_skills([("React",)], text, {})
+
+    assert [(match.name, match.match_type) for match in matched] == [("React", "implied")]

@@ -120,6 +120,28 @@ def test_redaction_keeps_skills_that_look_like_addresses():
     assert mask(text) == f"{kept}\nSee [link] and [link]"
 
 
+@pytest.mark.parametrize(
+    "name", ["Ruby Sharma", "Julia Roberts", "Taylor Swift", "Karthik R", "C. Ramesh"]
+)
+def test_a_name_that_is_also_a_skill_is_still_removed(name):
+    text = f"{name}\nSummary\nDeveloper.\nAchievements\n{name} won a hackathon."
+
+    assert redact_resume(text) == "Summary\nDeveloper.\nAchievements\n[name] won a hackathon."
+
+
+def test_a_headline_with_such_a_word_is_not_taken_for_the_name():
+    text = "Ruby Developer\nPriya Sharma\nSummary\nRuby services.\nPriya Sharma"
+
+    assert redact_resume(text) == "Summary\nRuby services.\n[name]"
+
+
+def test_a_link_that_only_holds_a_skill_name_is_removed():
+    text = "See github.com/priya-ruby, linkedin.com/in/julia and priya.dev/react"
+
+    assert mask(text) == "See [link] [link] and [link]"
+    assert mask("socket.io and asp.net/c#") == "socket.io and asp.net/c#"
+
+
 def test_redaction_removes_the_name_where_it_comes_back():
     text = "PRIYA SHARMA\nSummary\nDeveloper.\nAchievements\nPriya Sharma won a hackathon."
 

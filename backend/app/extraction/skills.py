@@ -11,27 +11,43 @@ SKILLS_FILE = Path(__file__).resolve().parents[1] / "data" / "skills.json"
 AMBIGUOUS = {
     "Go", "R", "C", "Rust", "Swift", "Spring", "Express", "Excel", "Node", "Rails",
     "Communication", "Leadership",
+    "Julia", "Helm", "Hive", "dbt", "Looker", "Mocha", "Cucumber", "Confluence", "Unity",
 }  # fmt: skip
+# Also English words, but seldom written with a capital. Outside a skills section they
+# count only written exactly like this.
+CAPITALISED = {"Bash", "Hibernate", "Maven", "Mongoose", "Svelte", "Swagger", "Tomcat"}
+# Skills that are also a person's name or initial, such as "Ruby Sharma" or "Karthik R".
+PERSON_NAMES = {
+    "C", "Cassandra", "Cypress", "Dart", "Django", "Excel", "Go", "Haskell", "Helm", "Jenkins",
+    "Julia", "Kafka", "Lua", "Maven", "Perl", "Postman", "R", "Ruby", "Rust", "Sass", "Scala",
+    "Spark", "Spring", "Swift", "Unity",
+}  # fmt: skip
+# A skill whose name starts a longer one: "React Native" is not a mention of React.
+NOT_FOLLOWED_BY = {"react": r"(?![\s-]+native\b)"}
 # In "Django, MySQL or PostgreSQL" only the two databases are a choice. A comma list joins
 # an "or" only as far back as its skills are of one kind.
 KINDS = [
     {
         "Python", "Java", "JavaScript", "TypeScript", "C++", "C#", "Go", "Rust", "Ruby", "PHP",
-        "Kotlin", "Swift", "Scala", "R", "C", "Dart", "MATLAB",
+        "Kotlin", "Swift", "Scala", "R", "C", "Dart", "MATLAB", "Julia", "Perl", "Lua", "Haskell",
     },
-    {"React", "Angular", "Vue.js", "Next.js"},
+    {"React", "Angular", "Vue.js", "Next.js", "Nuxt.js", "Svelte"},
     {
         "Node.js", "Express", "Django", "Flask", "FastAPI", "Spring", "Ruby on Rails", "Laravel",
-        ".NET",
+        ".NET", "NestJS",
     },
     {
         "PostgreSQL", "MySQL", "SQLite", "MongoDB", "Redis", "Elasticsearch", "Oracle",
-        "DynamoDB", "Cassandra", "Snowflake",
+        "DynamoDB", "Cassandra", "Snowflake", "MariaDB", "SQL Server", "Neo4j", "BigQuery",
+        "Redshift", "Supabase",
     },
     {"AWS", "Azure", "GCP"},
     {"TensorFlow", "PyTorch", "Keras"},
-    {"Jest", "JUnit", "pytest"},
-    {"Selenium", "Cypress", "Playwright"},
+    {"Jest", "JUnit", "pytest", "Vitest", "Mocha", "TestNG"},
+    {"Selenium", "Cypress", "Playwright", "Appium"},
+    {"Jenkins", "GitHub Actions", "CircleCI"},
+    {"Maven", "Gradle"},
+    {"Webpack", "Vite"},
     {"Kafka", "RabbitMQ"},
     {"Power BI", "Tableau", "Excel"},
 ]  # fmt: skip
@@ -43,7 +59,8 @@ def _bounded(pattern: str) -> str:
 
 
 def _pattern(term: str, flags: int) -> re.Pattern[str]:
-    return re.compile(_bounded(re.escape(term)), flags)
+    after = NOT_FOLLOWED_BY.get(term.lower(), "")
+    return re.compile(_bounded(re.escape(term) + after), flags)
 
 
 @cache
@@ -51,28 +68,47 @@ def _skills() -> dict[str, list[str]]:
     return json.loads(SKILLS_FILE.read_text(encoding="utf-8"))
 
 
+# A pattern with its letters. It is tried only on a text that has them, which keeps long
+# texts quick to read.
+Term = tuple[str, re.Pattern[str]]
+
+
 @cache
-def _dictionary() -> list[tuple[str, list[re.Pattern[str]], list[re.Pattern[str]]]]:
+def _dictionary() -> list[tuple[str, list[Term], list[Term]]]:
     """(name, patterns valid anywhere, patterns valid only in a skills section)."""
     entries = []
     for name, aliases in _skills().items():
         anywhere, strict = [], []
         for term in [name, *aliases]:
+            letters = term.casefold()
             if term in AMBIGUOUS:
-                strict.append(_pattern(term, 0))
+                strict.append((letters, _pattern(term, 0)))
+            elif term in CAPITALISED:
+                anywhere.append((letters, _pattern(term, 0)))
+                strict.append((letters, _pattern(term, re.IGNORECASE)))
             else:
-                anywhere.append(_pattern(term, re.IGNORECASE))
+                anywhere.append((letters, _pattern(term, re.IGNORECASE)))
         entries.append((name, anywhere, strict))
     return entries
 
 
+def _written(terms: list[Term], text: str, folded: str) -> bool:
+    return any(letters in folded and pattern.search(text) for letters, pattern in terms)
+
+
 def find_skills(text: str, skills_section: str = "") -> list[str]:
     """Return the dictionary skills named in the text, in dictionary order."""
+    folded, listed = text.casefold(), skills_section.casefold()
     return [
         name
         for name, anywhere, strict in _dictionary()
-        if any(p.search(text) for p in anywhere) or any(p.search(skills_section) for p in strict)
+        if _written(anywhere, text, folded) or _written(strict, skills_section, listed)
     ]
+
+
+def is_skill(term: str) -> bool:
+    """Whether the whole term is the name of a dictionary skill, in any case."""
+    return bool(_any_skill().fullmatch(term))
 
 
 def mentions(text: str, term: str) -> bool:
@@ -82,9 +118,11 @@ def mentions(text: str, term: str) -> bool:
 
 def remove_skills(text: str) -> str:
     """The text without the names of dictionary skills."""
+    folded = text.casefold()
     for _, anywhere, strict in _dictionary():
-        for pattern in (*anywhere, *strict):
-            text = pattern.sub(" ", text)
+        for letters, pattern in (*anywhere, *strict):
+            if letters in folded:
+                text = pattern.sub(" ", text)
     return text
 
 
@@ -187,7 +225,8 @@ def _name(term: str) -> str | None:
     """The dictionary name of a skill as written, or None if it is an ordinary word here."""
     for name, aliases in _skills().items():
         for known in (name, *aliases):
-            if term == known or known not in AMBIGUOUS and term.lower() == known.lower():
+            exact = known in AMBIGUOUS or known in CAPITALISED
+            if term == known or not exact and term.lower() == known.lower():
                 return name
     return None
 
