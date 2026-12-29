@@ -4,10 +4,42 @@ from dataclasses import dataclass, field
 
 from app.extraction.skills import affirmed, find_skills, remove_skills, split_choices
 
+# "a big plus", "an added advantage"
+_ADJECTIVE = (
+    r"(?:(?:big|huge|strong|definite|distinct|added|additional|major|real|clear|great|nice) )?"
+)
+# Ways of saying a skill is optional. Words with an everyday use ("bonus", "optional", "helpful")
+# count only in the phrases that mean it: "the bonus service" and "optional login" do not.
 PREFERRED = re.compile(
-    r"\b(?:preferred|nice[ -]to[ -]have|good[ -]to[ -]have|bonus|desirable|optional|a plus)\b",
+    r"\b(?:preferred|preferably|ideally|desirable|advantageous|even better if"
+    r"|(?:nice|good)[ -]to[ -]haves?|(?:great|nice|ideal|amazing) if|love (?:it )?if"
+    r"|brownie points|extra credit|plus points?|bonus (?:points?|if|for|skills|qualifications)"
+    r"|preference (?:(?:will|may) be |is )?(?:given|for)|desired (?:qualifications|but)"
+    r"|(?:is|are|highly) desired|(?:make|makes|help|helps) you stand out"
+    r"|(?:added|additional) advantage|(?:is|are|but) optional|optional (?:skills|qualifications)"
+    rf"|an? {_ADJECTIVE}plus"
+    rf"|an? {_ADJECTIVE}(?:bonus|advantage)"
+    r"(?=\s*(?:$|[.,;:!()–-]|(?:if|for|but|to|in|here|too|as|and|though)\b))"
+    rf"|(?:is|are|be|considered) (?:an? )?{_ADJECTIVE}assets?(?! management)"
+    r"|(?:have|has|gives? you) an (?:added |extra )?edge(?! (?:computing|device))"
+    r"|(?:is|be|also|highly) (?:(?:very|highly|also|really) )?(?:helpful|useful|beneficial)"
+    r"(?! (?:to|for) (?!(?:this|the) (?:role|position|job)))"
+    r"|(?:is|are|be) (?:(?:very|highly|also|much) )?(?:appreciated|welcomed?))\b"
+    r"|^even better\b|^pluses\b|(?:^|\()\s*(?:bonus|optional)\b(?=\s*(?:[:)–-]|$))",
     re.IGNORECASE,
 )
+# In "Kafka is required, Redis is a plus" or "a queue, ideally Kafka" only the end is optional.
+NEEDED_THEN = re.compile(
+    r"(?<!not )\b(?:required|mandatory|essential|needed|a must)\b\s*"
+    r"(?:,\s*(?:(?:and|but|while)\s+)?|(?:and|but|while)\s+)",
+    re.IGNORECASE,
+)
+THEN_OPTIONAL = re.compile(
+    r"(?:,\s*|\s)(?:(?:and|but)\s+)?(?=(?:ideally|preferably)\b)"
+    r"|,\s*(?:(?:and|but)\s+)?(?=(?:bonus (?:points|if)|even better if)\b)",
+    re.IGNORECASE,
+)
+BRACKETS = re.compile(r"\(([^()]*)\)")
 REQUIRED = re.compile(
     r"\b(?:required|requirements|must[ -]have|mandatory|qualifications|responsibilities|skills)\b",
     re.IGNORECASE,
@@ -104,8 +136,45 @@ def _is_list_item(line: str) -> bool:
     return line.lstrip().startswith(("- ", "•", "* "))
 
 
-def _about_the_job(text: str) -> Iterator[str | None]:
-    """The sentences that are not about the employer. None marks the start of a new section.
+def _split_optional(text: str) -> tuple[str, str]:
+    """The part of a sentence that is asked for, and the part that is optional."""
+    if not PREFERRED.search(text):
+        return text, ""
+    label, colon, _ = text.partition(":")
+    if colon and PREFERRED.search(label):
+        return "", text
+
+    # "(Redis is a plus)" covers its own skills, "(preferred)" the list item before it.
+    kept, extras, done = [], [], 0
+    for bracket in BRACKETS.finditer(text):
+        if not PREFERRED.search(bracket[1]):
+            continue
+        before = text[done : bracket.start()]
+        if find_skills(bracket[1], bracket[1]):
+            extras.append(bracket[1])
+        else:
+            start = max(before.rfind(","), before.rfind(";")) + 1
+            extras.append(before[start:])
+            before = before[:start]
+        kept.append(before)
+        done = bracket.end()
+    needed = " ".join([*kept, text[done:]]).strip(" ,")
+    if not PREFERRED.search(needed):
+        return needed, ", ".join(extras)
+
+    cut = THEN_OPTIONAL.search(needed) or NEEDED_THEN.search(needed)
+    if cut:
+        first, last = needed[: cut.end()], needed[cut.end() :]
+        # A lone "ideally" at the end is about what stands before it.
+        if PREFERRED.search(last) and not PREFERRED.search(first) and len(last.split()) > 1:
+            return first.strip(" ,"), ", ".join([last, *extras])
+    return "", text
+
+
+def _about_the_job(text: str) -> Iterator[tuple[str, bool] | None]:
+    """The sentences that are not about the employer, and whether a list follows each one.
+
+    None marks the start of a new section.
 
     When it is unclear, a sentence is kept: a lost requirement is worse than an extra one.
     """
@@ -146,7 +215,7 @@ def _about_the_job(text: str) -> Iterator[str | None]:
                 in_employer = False
                 yield None
             if not in_employer and (to_applicant or not EMPLOYER_SENTENCE.match(segment)):
-                yield sentence
+                yield sentence, _is_list_item(following) and not _is_list_item(line)
         if this_line_only:
             in_employer = False
 
@@ -171,33 +240,42 @@ def analyze_job(text: str) -> JobFacts:
     requirements: dict[str, None] = {}
     under_preferred = False
 
-    for sentence in _about_the_job(text):
-        if sentence is None:
+    for item in _about_the_job(text):
+        if item is None:
             under_preferred = False
             continue
+        sentence, introduces_list = item
         segment = sentence.strip(" •*-\t")
         stated = affirmed(segment)
-        is_preferred = bool(PREFERRED.search(segment))
-        is_required = bool(REQUIRED.search(stated)) and not is_preferred
-        if _is_heading(segment) and (is_preferred or is_required):
-            under_preferred = is_preferred
+        if PREFERRED.search(segment):
+            # "Nice to have" heads a section. "- Redis (preferred)" is about itself only.
+            title = introduces_list and ":" not in segment and not segment.endswith(".")
+            heads = _is_heading(segment) or (title and len(segment.split()) <= 7)
+            titled = segment.endswith(":") or title and PREFERRED.match(segment)
+            if heads and (titled or not find_skills(segment)):
+                under_preferred = True
+        elif _is_heading(segment) and REQUIRED.search(stated):
+            under_preferred = False
         # A label at the start of a line applies to that line only.
         label = segment.split(":", 1)[0] if ":" in segment else ""
-        optional = is_preferred or (under_preferred and not REQUIRED.search(label))
+        if under_preferred and not REQUIRED.search(label):
+            asked, extra = "", stated
+        else:
+            asked, extra = _split_optional(stated)
 
-        choices, rest = split_choices(stated)
-        # Short names such as "Go" count only where the text is clearly a list.
-        listed = rest if "," in segment or label else ""
-        target = preferred if optional else required
-        for choice in [(name,) for name in find_skills(rest, listed)] + choices:
-            target.setdefault(frozenset(choice), choice)
+        for part, target in ((asked, required), (extra, preferred)):
+            choices, rest = split_choices(part)
+            # Short names such as "Go" count only where the text is clearly a list.
+            listed = rest if "," in segment or label else ""
+            for choice in [(name,) for name in find_skills(rest, listed)] + choices:
+                target.setdefault(frozenset(choice), choice)
 
         is_list_item = sentence.lstrip().startswith(("-", "•", "*"))
-        if not optional and (wanted := _requirement(stated, is_list_item)):
+        if asked and (wanted := _requirement(asked, is_list_item)):
             requirements[wanted] = None
 
-        if not optional and ("+" in segment or "experience" in segment.lower()):
-            years.extend(float(match) for match in YEARS.findall(segment))
+        if "+" in segment or "experience" in segment.lower():
+            years.extend(float(match) for match in YEARS.findall(asked))
 
     needed = _narrowest(required)
     return JobFacts(

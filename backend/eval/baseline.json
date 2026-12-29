@@ -1,21 +1,21 @@
 {
   "tune": {
-    "required skills precision": 95.2,
-    "required skills recall": 96.7,
+    "required skills precision": 97.2,
+    "required skills recall": 97.2,
     "preferred skills precision": 100.0,
     "preferred skills recall": 100.0,
     "resume skills precision": 98.2,
     "resume skills recall": 100.0,
     "resume sections precision": 100.0,
     "resume sections recall": 100.0,
-    "job years right": 88.2,
+    "job years right": 93.9,
     "resume years right": 100.0
   },
   "held_out": {
-    "required skills precision": 84.3,
+    "required skills precision": 96.7,
     "required skills recall": 86.8,
-    "preferred skills precision": 60.0,
-    "preferred skills recall": 30.0,
+    "preferred skills precision": 73.7,
+    "preferred skills recall": 70.0,
     "resume skills precision": 94.7,
     "resume skills recall": 82.8,
     "resume sections precision": 62.7,

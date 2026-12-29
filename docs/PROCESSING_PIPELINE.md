@@ -63,6 +63,12 @@ Other uses of "no" and "not" change nothing ("not only Python", "without downtim
 - With text on the same line ("About the company: we run Kafka"), only that line.
 - A sentence such as "Our platform runs on Kafka".
 
+**Optional skills** are those marked as not needed: "preferred", "nice-to-haves", "a big plus", "an added advantage", "ideally", "would be helpful", "brownie points" and similar. The words are listed in `app/jobs/__init__.py`. "The bonus service" and "optional two-factor login" mark nothing.
+
+- Only the end is preferred in "Java is required, Redis is a plus" and "a message queue, ideally Kafka".
+- Brackets cover their own skills, or the list item before them: "React (Redux is a plus)", "Git, Figma (optional)".
+- Otherwise the whole sentence is preferred.
+
 **The preferred part** ("Nice to have") ends at the next heading: one such as "What you will bring", or a short line ending in ":". A lead-in such as "Experience with:" does not end it.
 
 When it is unclear, a line is counted: a lost requirement is worse than an extra one.

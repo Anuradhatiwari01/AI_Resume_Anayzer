@@ -221,6 +221,227 @@
       "required": ["Linux", "SQL"],
       "preferred": [],
       "min_years": null
+    },
+    {
+      "name": "nice-to-haves-plural",
+      "text": [
+        "Backend Developer",
+        "Requirements:",
+        "- Python and Django",
+        "- PostgreSQL",
+        "Nice-to-haves:",
+        "- Redis",
+        "- Docker"
+      ],
+      "required": ["Python", "Django", "PostgreSQL"],
+      "preferred": ["Redis", "Docker"],
+      "min_years": null
+    },
+    {
+      "name": "big-plus-and-advantage",
+      "text": [
+        "Full Stack Developer",
+        "We are looking for someone who knows JavaScript, React and Node.js.",
+        "Experience with TypeScript is a big plus.",
+        "Knowledge of MongoDB would be an added advantage.",
+        "Familiarity with AWS is a strong advantage."
+      ],
+      "required": ["JavaScript", "React", "Node.js"],
+      "preferred": ["TypeScript", "MongoDB", "AWS"],
+      "min_years": null
+    },
+    {
+      "name": "great-if-you-also-have",
+      "text": [
+        "Data Analyst",
+        "What you need:",
+        "- SQL and Excel",
+        "It would be great if you also have:",
+        "- Tableau",
+        "- Python"
+      ],
+      "required": ["SQL", "Excel"],
+      "preferred": ["Tableau", "Python"],
+      "min_years": null
+    },
+    {
+      "name": "long-optional-heading",
+      "text": [
+        "Software Engineer",
+        "You must have:",
+        "- Java and Spring Boot",
+        "- REST APIs",
+        "Skills that will make you stand out",
+        "- Kafka",
+        "- Kubernetes"
+      ],
+      "required": ["Java", "Spring", "REST APIs"],
+      "preferred": ["Kafka", "Kubernetes"],
+      "min_years": null
+    },
+    {
+      "name": "brownie-points",
+      "text": [
+        "Android Developer",
+        "Required skills:",
+        "- Kotlin",
+        "- Git",
+        "Brownie points if you have:",
+        "- Firebase",
+        "- Jenkins"
+      ],
+      "required": ["Android", "Kotlin", "Git"],
+      "preferred": ["Firebase", "Jenkins"],
+      "min_years": null
+    },
+    {
+      "name": "ideally-and-preferably",
+      "text": [
+        "Platform Engineer",
+        "You have solid experience with Linux and Python.",
+        "Ideally you have also worked with Terraform.",
+        "Experience with a message queue, preferably Kafka.",
+        "Comfortable with SQL databases, ideally PostgreSQL."
+      ],
+      "required": ["Linux", "Python", "SQL"],
+      "preferred": ["Terraform", "Kafka", "PostgreSQL"],
+      "min_years": null
+    },
+    {
+      "name": "required-and-optional-in-one-line",
+      "text": [
+        "DevOps Engineer",
+        "Docker is required, Kubernetes is a plus.",
+        "Strong Python skills are a must, and knowledge of Go would be beneficial.",
+        "CI/CD experience is mandatory but Ansible is desirable."
+      ],
+      "required": ["Docker", "Python", "CI/CD"],
+      "preferred": ["Kubernetes", "Go", "Ansible"],
+      "min_years": null
+    },
+    {
+      "name": "optional-in-brackets",
+      "text": [
+        "Frontend Developer",
+        "Skills required:",
+        "- HTML, CSS, JavaScript",
+        "- React (Redux is a plus)",
+        "- TypeScript (preferred)",
+        "- Git, Figma (optional), Jest (good to have)"
+      ],
+      "required": ["HTML", "CSS", "JavaScript", "React", "Git"],
+      "preferred": ["Redux", "TypeScript", "Figma", "Jest"],
+      "min_years": null
+    },
+    {
+      "name": "desired-beside-required",
+      "text": [
+        "Software Developer",
+        "Required Qualifications:",
+        "- C++ and Linux",
+        "- Data Structures",
+        "Desired Qualifications:",
+        "- Python",
+        "- Git"
+      ],
+      "required": ["C++", "Linux", "Data Structures"],
+      "preferred": ["Python", "Git"],
+      "min_years": null
+    },
+    {
+      "name": "desired-candidate-is-required",
+      "text": [
+        "Java Developer",
+        "Desired Candidate Profile",
+        "- Java and Hibernate",
+        "- MySQL",
+        "Good to have skills",
+        "- AWS"
+      ],
+      "required": ["Java", "Hibernate", "MySQL"],
+      "preferred": ["AWS"],
+      "min_years": null
+    },
+    {
+      "name": "plus-and-bonus-as-ordinary-words",
+      "text": [
+        "Backend Engineer",
+        "We need strong Python, plus hands-on Docker.",
+        "5+ years of experience, plus a solid grasp of SQL.",
+        "You will write the bonus and payroll service in Java.",
+        "Build optional two-factor login with OAuth."
+      ],
+      "required": ["Python", "Docker", "SQL", "Java", "OAuth"],
+      "preferred": [],
+      "min_years": 5
+    },
+    {
+      "name": "not-mandatory-but-welcome",
+      "text": [
+        "ML Engineer",
+        "Must have: Python, pandas, Machine Learning.",
+        "PyTorch is not mandatory but would be helpful.",
+        "Exposure to NLP is not required, though it is welcome."
+      ],
+      "required": ["Python", "pandas", "Machine Learning"],
+      "preferred": ["PyTorch", "NLP"],
+      "min_years": null
+    },
+    {
+      "name": "optional-part-before-requirements",
+      "text": [
+        "Cloud Engineer",
+        "Preferred Experience",
+        "- Azure",
+        "- Jenkins",
+        "Requirements",
+        "- AWS",
+        "- Terraform"
+      ],
+      "required": ["AWS", "Terraform"],
+      "preferred": ["Azure", "Jenkins"],
+      "min_years": null
+    },
+    {
+      "name": "bonus-if-appreciated-helpful",
+      "text": [
+        "QA Engineer",
+        "Required: Selenium and Java.",
+        "Bonus if you know Cypress or Playwright.",
+        "Any experience with Postman is appreciated.",
+        "Jira knowledge is helpful but not essential."
+      ],
+      "required": ["Selenium", "Java"],
+      "preferred": ["Cypress | Playwright", "Postman", "Jira"],
+      "min_years": null
+    },
+    {
+      "name": "additional-advantage-heading",
+      "text": [
+        "Web Developer Intern",
+        "What we expect:",
+        "- HTML and CSS",
+        "Added Advantage:",
+        "- Bootstrap",
+        "- jQuery",
+        "Pluses",
+        "- Sass"
+      ],
+      "required": ["HTML", "CSS"],
+      "preferred": ["Bootstrap", "jQuery", "Sass"],
+      "min_years": null
+    },
+    {
+      "name": "preference-given",
+      "text": [
+        "Data Engineer",
+        "You will build pipelines with SQL and Spark.",
+        "Preference will be given to candidates who know Airflow.",
+        "Candidates with exposure to Snowflake will have an edge."
+      ],
+      "required": ["SQL", "Spark"],
+      "preferred": ["Airflow", "Snowflake"],
+      "min_years": null
     }
   ],
   "resumes": [
