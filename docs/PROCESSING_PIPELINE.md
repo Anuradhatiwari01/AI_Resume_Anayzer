@@ -113,10 +113,14 @@ Contact details present; experience, education and skills sections present; bull
 
 This is **not** a real ATS result. No standard ATS score exists, so the app calls it "resume quality".
 
+## Resume dates
+
+Years of experience come from ranges in the experience section. Each end is a year, or a month and year (`Jan 2023`, `Jan'23`, `06/2024`, `15 May 2024`), and the range may end in `Present`. Two short forms are also read: `May - Jul 2025`, and `2023 - 25` when the end is at most ten years later and only punctuation follows it.
+
 ## Caching
 
 The same owner sending the same file, job description, job title and scoring version gets the stored report back without re-reading it. A report made while the embedding model or the LLM was unavailable is replaced, not reused, and keeps its address. So is one made while AI advice was off, once it is on. A cached report keeps its original years of experience, even if a current job has since grown longer.
 
 ## Known limits
 
-Two-column PDFs can be read out of order. Text inside Word text boxes is not read. Scanned images cannot be read. Skills missing from the dictionary are shown only by the LLM, and are not scored. Negation is read from fixed phrases within one line, so other wording ("Java is new to me") is missed, and skills outside the dictionary are not checked for it. In a comma list, skills of a kind that is not listed stay separate requirements. Employer text is found by fixed headings and phrases, so a company description under another heading, or a sentence such as "We use Kafka", still counts, and so does an unmarked short line in the middle of an employer part. Matching by meaning can be fooled by a shared word, such as sales "accounts" and user "accounts".
+Two-column PDFs can be read out of order. Text inside Word text boxes is not read. Scanned images cannot be read. Section headings come from a fixed list. Dates such as `May 15, 2024` or `15/05/2024` are not read, and numbers shaped like years, such as a line ending in "from 2000 - 10", can be counted. Skills missing from the dictionary are shown only by the LLM, and are not scored. Negation is read from fixed phrases within one line, so other wording ("Java is new to me") is missed, and skills outside the dictionary are not checked for it. In a comma list, skills of a kind that is not listed stay separate requirements. Employer text is found by fixed headings and phrases, so a company description under another heading, or a sentence such as "We use Kafka", still counts, and so does an unmarked short line in the middle of an employer part. Matching by meaning can be fooled by a shared word, such as sales "accounts" and user "accounts".

@@ -1,3 +1,4 @@
+import time
 from datetime import date
 
 import pytest
@@ -23,8 +24,33 @@ def test_splits_sections_including_inline_content():
     }
 
 
-def test_a_sentence_about_experience_is_not_a_heading():
-    assert split_sections("Experience with many tools and teams") == {}
+@pytest.mark.parametrize(
+    ("heading", "section"),
+    [
+        ("Internship Experience", "experience"),
+        ("Work Experiences", "experience"),
+        ("Skills Summary", "skills"),
+        ("Technical Proficiency", "skills"),
+        ("Academic Qualifications", "education"),
+    ],
+)
+def test_reads_other_ways_to_write_a_heading(heading, section):
+    assert split_sections(f"{heading}\nSome line") == {section: "Some line"}
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        "Experience with many tools and teams",
+        "Work experiences shaped how I test",
+        "Internship experience at two firms",
+        "Skills summary of the whole team",
+        "Technical proficiency in Python",
+        "Academic qualifications are listed on request",
+    ],
+)
+def test_an_ordinary_sentence_is_not_a_heading(line):
+    assert split_sections(line) == {}
 
 
 @pytest.mark.parametrize(
@@ -55,11 +81,50 @@ def test_ambiguous_words_count_only_in_the_skills_section():
         ("06/2024 - Present", 2.1),
         ("Jan 2020 – Dec 2021\nJune 2021 to Dec 2022", 3.0),  # overlap counted once
         ("March 2030 - Present", None),
+        ("Jan'23 - Mar'24", 1.2),
+        ("Jan’23 – Mar’24", 1.2),  # a curly apostrophe, as PDFs often write it
+        ("2023 - 25", 2.0),
+        ("Tutor, 2023-25 | Pune", 2.0),
+        ("15 May 2024 - 15 Jul 2024", 0.2),  # May, June and July
+        ("1st May 2024 to 30th July 2024", 0.2),
+        ("May - Jul 2025", 0.2),
+        ("Dec - Feb 2026", 0.2),  # starts in 2025
         ("Led a team of 12", None),
     ],
 )
 def test_experience_years(text, years):
     assert experience_years(text, TODAY) == years
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Cut load time from 2000 - 15 ms",
+        "Raised the limit from 2000-25000 users",
+        "Opened ports 2000 - 80",
+        "Released on 2008-11-05",
+        "Rated 2023 - 25 stars",
+        "Budget $2000 - 10",
+        "Planned sprints 12 - 15",
+        "Marketing - Jun 2025",  # one date, not March to June
+    ],
+)
+def test_a_range_of_numbers_is_not_experience(text):
+    assert experience_years(text, TODAY) is None
+
+
+@pytest.mark.parametrize(
+    "start",
+    ["jan ", "jan'", "jan -", "may - jul ", "15 ", "2023 -", "2023 - 25 ", "skills summary &"],
+)
+def test_a_crafted_long_line_is_read_quickly(start):
+    # The longest text accepted from a file, as repeats and as one long gap.
+    for line in (start * (50_000 // len(start)), start + " " * 50_000 + "!"):
+        before = time.perf_counter()
+        split_sections(line)
+        experience_years(line, TODAY)
+
+        assert time.perf_counter() - before < 1
 
 
 @pytest.mark.parametrize(
