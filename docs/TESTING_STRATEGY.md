@@ -67,24 +67,22 @@ Resumes:
 
 ### Baseline
 
-Recorded on 2026-12-30, after the skills dictionary grew from 116 to 195 skills (scoring version 8). 34 tune and 16 held-out cases.
+Recorded on 2026-12-30, after more ways of saying a skill is optional were read (scoring version 9). 50 tune and 16 held-out cases.
 
 | Measure (%) | Tune | Held out |
 |---|---|---|
-| Required skills precision | 95.2 | 84.3 |
-| Required skills recall | 96.7 | 86.8 |
-| Preferred skills precision | 100.0 | 60.0 |
-| Preferred skills recall | 100.0 | 30.0 |
+| Required skills precision | 97.2 | 96.7 |
+| Required skills recall | 97.2 | 86.8 |
+| Preferred skills precision | 100.0 | 73.7 |
+| Preferred skills recall | 100.0 | 70.0 |
 | Resume skills precision | 98.2 | 94.7 |
 | Resume skills recall | 100.0 | 82.8 |
 | Resume sections precision | 100.0 | 62.7 |
 | Resume sections recall | 100.0 | 75.8 |
-| Job years right | 88.2 | 100.0 |
+| Job years right | 93.9 | 100.0 |
 | Resume years right | 100.0 | 75.0 |
 
-Held-out precision for job skills fell with version 7: required from 85.1 to 84.3, preferred from 62.5 to 60.0. In totals, two newly recognised skills that a job lists as preferred are read as required, and one more preferred skill read does not match its label. The first is a limit of how preferred wording is read, not of the dictionary.
-
-Held-out precision for job skills fell with version 8: required from 85.1 to 84.3, preferred from 62.5 to 60.0. In totals, two newly recognised skills that a job lists as preferred are read as required, and one more preferred skill read does not match its label. The first is a limit of how preferred wording is read, not of the dictionary.
+Version 9 was tuned on 16 new job cases only. Against version 8, held-out preferred recall rose from 30.0 to 70.0, preferred precision from 60.0 to 73.7 and required precision from 84.3 to 96.7. No other held-out number changed.
 
 The cases are few, so one of them can move a number by several points. To change the baseline, run `python -m eval --record` and paste the printed table here. A test checks that the two agree.
 

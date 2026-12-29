@@ -156,7 +156,8 @@ NO_AFTER = re.compile(rf"\s+(?:{NOUN}|(?:is\s+)?{NEEDED})(?:\s+(?:is\s+)?{NEEDED
 NOT_WANTED_AFTER = re.compile(
     rf"(?:\s+{NOUN})?\s*(?:[:(–-]\s*)?(?:(?:is|are)\s+)?(?:not|isn[’']t|aren[’']t)"
     rf"\s+(?:strictly\s+)?(?:{NEEDED}|a\s+requirement)"
-    r"(?![^.;!?]{0,40}\b(?:preferred|a plus|bonus|nice to have|good to have|desirable)\b)",
+    r"(?![^.;!?]{0,40}\b(?:preferred|a plus|bonus|nice to have|good to have|desirable|desired"
+    r"|helpful|useful|beneficial|welcomed?|appreciated|advantage|asset|optional)\b)",
     re.IGNORECASE,
 )
 

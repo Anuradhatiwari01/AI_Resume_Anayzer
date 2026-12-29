@@ -333,6 +333,7 @@ def test_the_age_of_the_company_is_not_the_years_wanted():
         "Nice to have:\nKafka\nRedis",
         "Nice to have:\n- Kafka\nExperience with:\n- Redis",
         "Nice to have:\n- Kafka\nAny of the following:\n- Redis",
+        "Preferred Kafka skills\n- Redis",
     ],
 )
 def test_lines_inside_the_preferred_section_stay_preferred(text):
@@ -343,8 +344,87 @@ def test_lines_inside_the_preferred_section_stay_preferred(text):
 
 @pytest.mark.parametrize(
     "text",
-    ["about us " * 1_100, "About " + "A " * 5_000, "what you " * 1_100 + ":", "our team " * 1_100],
-    ids=["about", "name", "role-heading", "team"],
+    [
+        "Redis is a plus.",
+        "Redis would be a big plus.",
+        "Redis is an added advantage.",
+        "Redis would be helpful.",
+        "Redis experience is appreciated.",
+        "Exposure to Redis is not required, though it is welcome.",
+        "Redis knowledge is not mandatory but would be useful.",
+        "Ideally you know Redis.",
+        "Preference will be given to people who know Redis.",
+        "Nice-to-haves:\n- Redis",
+        "Skills that will make you stand out\n- Redis",
+        "Added Advantage:\n- Redis",
+        "Pluses\n- Redis",
+    ],
+)
+def test_reads_the_ways_of_saying_a_skill_is_optional(text):
+    facts = analyze_job(f"Python is required.\n{text}")
+
+    assert (facts.required, facts.preferred) == ([("Python",)], [("Redis",)])
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Python is required, Redis is a plus.",
+        "Python is essential and Redis will be an asset.",
+        "Python experience, preferably with Redis.",
+        "You have strong Python and ideally Redis.",
+        "- Python (Redis is a plus)",
+        "- Redis (preferred), Python",
+        "- Python, Redis (good to have)",
+        "- Redis (optional)\n- Python",
+        "Preferred: Redis.\n- Python",
+    ],
+)
+def test_only_part_of_a_line_is_optional(text):
+    facts = analyze_job(text)
+
+    assert (facts.required, facts.preferred) == ([("Python",)], [("Redis",)])
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Desired Candidate Profile\n- Python",
+        "You will write the bonus service in Python.",
+        "You will write a bonus calculation engine in Python.",
+        "You will build optional two-factor login in Python.",
+        "You will help make our Python tooling even better.",
+        "You will give our customers a helpful Python tool.",
+        "We are an asset management firm. You will write Python.",
+    ],
+)
+def test_everyday_words_do_not_make_a_skill_optional(text):
+    facts = analyze_job(text)
+
+    assert (names(facts.required), facts.preferred) == ({"Python"}, [])
+
+
+def test_years_before_an_optional_ending_still_count():
+    facts = analyze_job("3+ years of experience, ideally with Django.")
+
+    assert (facts.min_years, facts.preferred) == (3, [("Django",)])
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "about us " * 1_100,
+        "About " + "A " * 5_000,
+        "what you " * 1_100 + ":",
+        "our team " * 1_100,
+        "(" * 10_000,
+        "(preferred)" * 900,
+        "required, " * 1_000 + "a plus",
+        "a" + " " * 10_000 + "ideally",
+        "a big " * 1_700,
+    ],
+    ids=["about", "name", "role-heading", "team"]
+    + ["open-brackets", "brackets", "required", "gap", "adjectives"],
 )
 def test_a_crafted_job_line_is_read_quickly(text):
     start = time.perf_counter()

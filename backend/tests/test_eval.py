@@ -25,7 +25,7 @@ def test_every_labelled_heading_is_in_its_text(split):
 def test_the_set_is_large_enough_and_names_are_unique():
     cases = [case for split in SPLITS for kind in load(split).values() for case in kind]
 
-    assert 30 <= len(cases) <= 50
+    assert len(cases) >= 30
     assert len({case["name"] for case in cases}) == len(cases)
 
 
