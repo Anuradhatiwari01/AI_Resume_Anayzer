@@ -97,7 +97,7 @@ List items contain `id`, `created_at`, `file_name`, `job_title`, `score_type` an
 | 413 | `FILE_TOO_LARGE` (over 5 MB, 10 pages, 50,000 characters of text, 20,000 objects in a PDF, or a DOCX over 20 MB unpacked or 3 MB of XML) |
 | 415 | `INVALID_FILE_TYPE` |
 | 422 | `VALIDATION_ERROR`, `UNREADABLE_FILE`, `NO_TEXT_FOUND` |
-| 429 | `RATE_LIMITED`: `POST /analyses` only, over 20 new reports a day from one address (`Retry-After` gives the seconds to midnight UTC). A saved report does not count |
+| 429 | `RATE_LIMITED`: `POST /analyses` only, over 20 new reports a day from one address (`Retry-After` gives the seconds to midnight UTC). A saved report does not count. Nor does a rejected file: a wrong type or size never, a file rejected after reading (damaged, no text, too long) for the first 20 a day |
 | 500 | `INTERNAL` |
 
 An unavailable LLM is not an error: the upload succeeds with `ai.status` `unavailable`.
