@@ -137,7 +137,7 @@ Years of experience come from ranges in the experience section. Each end is a ye
 
 ## Caching
 
-The same owner sending the same file, job description, job title and scoring version gets the stored report back without re-reading it. A report made while the embedding model or the LLM was unavailable is replaced, not reused, and keeps its address. So is one made while AI advice was off, once it is on. A cached report keeps its original years of experience, even if a current job has since grown longer.
+The same owner sending the same file, job description, job title and scoring version gets the stored report back without re-reading it. A report made while the embedding model or the LLM was unavailable is replaced, not reused, and keeps its address. So is one made while AI advice was off, once it is on. Any save for the same input keeps the stored address, including two identical uploads at once and an upload after the report expired but before it was purged. A cached report keeps its original years of experience, even if a current job has since grown longer.
 
 ## Known limits
 

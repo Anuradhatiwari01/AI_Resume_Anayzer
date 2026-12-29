@@ -86,9 +86,7 @@ def create_analysis(
     # Counted here, so that a saved report costs nothing to open again.
     take_upload(request, session)
     report = analyze(content, file.filename or "", description, title, advisor)
-    if saved:
-        report.id = saved.id  # the incomplete report is replaced, so links to it still work
-    repository.save(session, report, owner, input_hash)
+    report.id = repository.save(session, report, owner, input_hash)
     return report
 
 

@@ -1,4 +1,6 @@
+import threading
 import uuid
+from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime, timedelta
 
 import pytest
@@ -7,6 +9,7 @@ from alembic.migration import MigrationContext
 from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
+from app.api import analyses
 from app.db import make_engine
 from app.db.models import Analysis, Base
 from app.db.repository import purge_expired
@@ -55,6 +58,28 @@ def test_identical_upload_returns_the_saved_report(api):
     assert different_job.status_code == 201
 
 
+def test_identical_uploads_at_the_same_time_both_get_a_working_link(api, monkeypatch):
+    content = make_docx()
+    analyze, both_analyzed = analyses.analyze, threading.Barrier(2)
+
+    def analyze_together(*args):
+        report = analyze(*args)
+        both_analyzed.wait(timeout=10)  # so neither finds the other's saved report
+        return report
+
+    monkeypatch.setattr(analyses, "analyze", analyze_together)
+    with ThreadPoolExecutor(2) as pool:
+        uploads = [pool.submit(api.post, URL, files={"file": ("r.docx", content)}) for _ in "ab"]
+    reports = [upload.result().json() for upload in uploads]
+
+    for report in reports:
+        opened = api.get(f"{URL}/{report['id']}")
+        assert opened.status_code == 200
+        assert opened.json()["id"] == report["id"]
+    assert [item["id"] for item in api.get(URL).json()] == [reports[0]["id"]]
+    assert reports[1]["id"] == reports[0]["id"]
+
+
 def test_newest_report_comes_first_and_limit_applies(api):
     upload(api, job_title="first")
     upload(api, job_title="second")
@@ -79,7 +104,7 @@ def test_expired_reports_are_hidden_then_purged(api, database_url):
         # The same file again works although the old row is still there.
         again = api.post(URL, files={"file": ("r.docx", content)})
         assert again.status_code == 201
-        assert api.get(f"{URL}/{again.json()['id']}").status_code == 200
+        assert api.get(f"{URL}/{again.json()['id']}").json() == again.json()
 
         newer = Analysis.id == uuid.UUID(again.json()["id"])
         session.execute(update(Analysis).where(newer).values(expires_at=past))
