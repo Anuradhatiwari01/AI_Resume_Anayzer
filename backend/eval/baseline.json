@@ -6,21 +6,21 @@
     "preferred skills recall": 84.6,
     "resume skills precision": 96.3,
     "resume skills recall": 94.5,
-    "resume sections precision": 73.7,
-    "resume sections recall": 85.9,
+    "resume sections precision": 87.2,
+    "resume sections recall": 96.5,
     "job years right": 88.2,
-    "resume years right": 64.7
+    "resume years right": 100.0
   },
   "held_out": {
     "required skills precision": 85.1,
     "required skills recall": 83.8,
     "preferred skills precision": 62.5,
     "preferred skills recall": 25.0,
-    "resume skills precision": 95.7,
-    "resume skills recall": 75.9,
-    "resume sections precision": 60.2,
-    "resume sections recall": 74.7,
+    "resume skills precision": 94.4,
+    "resume skills recall": 77.0,
+    "resume sections precision": 61.6,
+    "resume sections recall": 75.8,
     "job years right": 100.0,
-    "resume years right": 62.5
+    "resume years right": 75.0
   }
 }

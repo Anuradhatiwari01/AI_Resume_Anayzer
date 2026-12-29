@@ -67,7 +67,7 @@ Resumes:
 
 ### Baseline
 
-Recorded on 2026-12-27, after employer text was ignored and job sections reset (scoring version 5). 34 tune and 16 held-out cases.
+Recorded on 2026-12-30, after more resume headings and date formats were read (scoring version 6). 34 tune and 16 held-out cases.
 
 | Measure (%) | Tune | Held out |
 |---|---|---|
@@ -75,12 +75,12 @@ Recorded on 2026-12-27, after employer text was ignored and job sections reset (
 | Required skills recall | 90.2 | 83.8 |
 | Preferred skills precision | 100.0 | 62.5 |
 | Preferred skills recall | 84.6 | 25.0 |
-| Resume skills precision | 96.3 | 95.7 |
-| Resume skills recall | 94.5 | 75.9 |
-| Resume sections precision | 73.7 | 60.2 |
-| Resume sections recall | 85.9 | 74.7 |
+| Resume skills precision | 96.3 | 94.4 |
+| Resume skills recall | 94.5 | 77.0 |
+| Resume sections precision | 87.2 | 61.6 |
+| Resume sections recall | 96.5 | 75.8 |
 | Job years right | 88.2 | 100.0 |
-| Resume years right | 64.7 | 62.5 |
+| Resume years right | 100.0 | 75.0 |
 
 The cases are few, so one of them can move a number by several points. To change the baseline, run `python -m eval --record` and paste the printed table here. A test checks that the two agree.
 

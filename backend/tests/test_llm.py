@@ -126,6 +126,24 @@ def test_redaction_removes_the_name_where_it_comes_back():
     assert redact_resume(text) == "Summary\nDeveloper.\nAchievements\n[name] won a hackathon."
 
 
+def test_redaction_with_other_ways_to_write_a_heading():
+    content = "Work Experiences\nBuilt APIs at Demo Works."
+    studies = "Academic Qualifications\nB.Tech, 2027"
+    text = (
+        "Priya Sharma\n12 Park Road\nNear City Mall\nPune 411001\n"
+        f"{content}\nPersonal Details\nHometown: Pune\n{studies}"
+    )
+
+    # The whole address is above the heading, and the personal part ends at the next one.
+    assert redact_resume(text) == f"{content}\n{studies}"
+
+
+def test_a_heading_above_the_name_is_not_taken_for_the_name():
+    text = "Technical Proficiency\nPriya Sharma\nPython"
+
+    assert redact_resume(text) == "Technical Proficiency\n[name]\nPython"
+
+
 def test_adds_advice_without_changing_the_score(api):
     without = upload(api)
     assert without["ai"]["status"] == "off"

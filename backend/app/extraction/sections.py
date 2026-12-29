@@ -3,11 +3,16 @@ import re
 HEADINGS = {
     "summary": "summary|professional summary|profile|objective|career objective|about me",
     "experience": (
-        "(?:work |professional |relevant )?experience|employment(?: history)?|work history"
-        "|internships?"
+        "(?:work |professional |relevant |internship )?experiences?|employment(?: history)?"
+        "|work history|internships?"
     ),
-    "education": "education(?:al qualifications?)?|academics?|academic background",
-    "skills": "(?:technical |key |core )?skills|technologies|tech stack",
+    "education": (
+        "education(?:al qualifications?)?|academics?|academic (?:background|qualifications?)"
+    ),
+    "skills": (
+        "(?:technical |key |core )?skills(?: summary)?|technical proficienc(?:y|ies)"
+        "|technologies|tech stack"
+    ),
     "projects": "(?:personal |academic |key )?projects",
     "certifications": "certifications?|courses|licenses",
     "achievements": (
