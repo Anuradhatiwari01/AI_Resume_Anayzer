@@ -35,7 +35,7 @@ All `analyses` requests need the header `X-Owner-Token` (32 random bytes, URL-sa
   "file_name": "resume.pdf",
   "job_title": "Backend Developer",
   "score_type": "job_match",
-  "scoring_version": "6",
+  "scoring_version": "7",
   "overall_score": 68,
   "components": [
     {

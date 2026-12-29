@@ -1,5 +1,7 @@
 import re
 
+from app.extraction.skills import find_skills
+
 HEADINGS = {
     "summary": "summary|professional summary|profile|objective|career objective|about me",
     "experience": (
@@ -14,20 +16,25 @@ HEADINGS = {
         "|technologies|tech stack"
     ),
     "projects": "(?:personal |academic |key )?projects",
-    "certifications": "certifications?|courses|licenses",
+    "certifications": "certifications?|courses|licenses|trainings?",
     "achievements": (
         "achievements|awards|honou?rs|positions of responsibility|extracurricular activities"
+        "|volunteering|leadership experience"
     ),
 }
 
+
 # A heading is a line on its own, or "Heading: content". A second word such as
 # "Skills & Tools" is allowed.
-PATTERNS = {
-    name: re.compile(
+def _heading(aliases: str) -> re.Pattern[str]:
+    return re.compile(
         rf"^\s*(?:{aliases})(?:\s*(?:&|and)\s*\w+)?\s*(?::\s*(?P<rest>.*))?$", re.IGNORECASE
     )
-    for name, aliases in HEADINGS.items()
-}
+
+
+PATTERNS = {name: _heading(aliases) for name, aliases in HEADINGS.items()}
+# Headings of none of these sections. They only end the section above.
+OTHER_HEADING = _heading("interests|areas? of interest|languages known")
 
 
 def split_sections(text: str) -> dict[str, str]:
@@ -44,6 +51,12 @@ def split_sections(text: str) -> dict[str, str]:
                     sections[name].append(match["rest"])
                 break
         else:
-            if current:
+            other = OTHER_HEADING.match(line)
+            # Cut short, so that a crafted long line stays quick to read.
+            rest = (other["rest"] or "")[:200] if other else ""
+            # "Languages Known: C, Python" lists skills, so it stays where it is.
+            if other and not find_skills(rest, rest):
+                current = None
+            elif current:
                 sections[current].append(line)
     return {name: "\n".join(lines).strip() for name, lines in sections.items()}
