@@ -1,3 +1,4 @@
+import asyncio
 import logging
 from typing import Literal
 
@@ -9,6 +10,9 @@ from app.matching.semantic import ModelStatus, model_status
 
 logger = logging.getLogger(__name__)
 router = APIRouter()
+
+# Render, which checks /health, waits 5 seconds.
+DATABASE_CHECK_SECONDS = 3
 
 DatabaseStatus = Literal["ok", "unavailable", "not_configured"]
 
@@ -33,9 +37,13 @@ def database_status(url: str | None) -> DatabaseStatus:
 
 
 @router.get("/health")
-def health(request: Request) -> Health:
-    return Health(
-        status="ok",
-        database=database_status(request.app.state.settings.database_url),
-        model=model_status(),
-    )
+async def health(request: Request) -> Health:
+    # A total limit: connect_timeout applies to each address, and not to the query.
+    # Async, so that requests stuck on the database cannot use up the threads this needs.
+    check = asyncio.to_thread(database_status, request.app.state.settings.database_url)
+    try:
+        database = await asyncio.wait_for(check, DATABASE_CHECK_SECONDS)
+    except TimeoutError:
+        logger.warning("database check timed out")
+        database = "unavailable"
+    return Health(status="ok", database=database, model=model_status())
