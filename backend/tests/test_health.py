@@ -1,3 +1,6 @@
+import socket
+import time
+
 import pytest
 from fastapi.testclient import TestClient
 
@@ -26,6 +29,24 @@ def test_health_reports_unreachable_database():
     assert response.status_code == 200
     assert response.json()["database"] == "unavailable"
     assert "secret" not in response.text
+
+
+def test_health_answers_in_time_when_the_database_is_silent(monkeypatch):
+    monkeypatch.setattr("app.main.warm_up", lambda: None)
+    # Connections are accepted and never answered. Two addresses, so two connect timeouts.
+    with socket.create_server(("127.0.0.1", 0)) as silent:
+        port = silent.getsockname()[1]
+        url = f"postgresql://user:secret@/none?host=127.0.0.1,127.0.0.1&port={port},{port}"
+        app = create_app(Settings(_env_file=None, database_url=url))
+        app.state.cleanup = None  # at startup it would wait for the silent database
+        # One event loop for the whole block, so the response does not wait for the abandoned check.
+        with TestClient(app) as test_client:
+            start = time.monotonic()
+            response = test_client.get("/api/v1/health")
+            elapsed = time.monotonic() - start
+
+    assert elapsed < 5  # Render's limit
+    assert response.json()["database"] == "unavailable"
 
 
 def test_health_with_database(database_url):

@@ -10,7 +10,7 @@ All `analyses` requests need the header `X-Owner-Token` (32 random bytes, URL-sa
 
 | Method and path | Purpose | Success |
 |---|---|---|
-| `GET /health` | Server, database and model status: `{"status":"ok","database":"ok","model":"loaded"}`. Database can also be `unavailable` or `not_configured`; model `not_loaded` or `unavailable` | 200 |
+| `GET /health` | Server, database and model status: `{"status":"ok","database":"ok","model":"loaded"}`. Database can also be `unavailable` or `not_configured`; model `not_loaded` or `unavailable`. A database that has not answered in 3 seconds is `unavailable`, so a silent database does not fail the host's health check | 200 |
 | `GET /ready` | Whether the database answers: `{"status":"ok","database":"ok"}`. Otherwise `status` is `unavailable` and `database` is `unavailable` or `not_configured` | 200, else 503 |
 | `POST /analyses` | Upload and analyze | 201, or 200 for a cached report |
 | `GET /analyses?limit=20` | Own reports, newest first | 200 |

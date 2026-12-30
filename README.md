@@ -106,7 +106,7 @@ Base path `/api/v1`. Report requests carry an `X-Owner-Token` header.
 
 | Suite | Tests | Covers |
 |---|---|---|
-| Backend (pytest) | 310 | Parsing, matching, scoring, history, limits, LLM failures |
+| Backend (pytest) | 311 | Parsing, matching, scoring, history, limits, LLM failures |
 | Frontend (Vitest) | 20 | Pages and states |
 | End to end (Playwright) | 2 | Upload to delete on desktop and phone, with accessibility checks |
 
