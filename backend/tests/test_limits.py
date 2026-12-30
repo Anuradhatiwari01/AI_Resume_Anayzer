@@ -15,6 +15,7 @@ from app.config import Settings
 from app.db import make_engine, repository
 from app.db.models import UploadUsage
 from app.main import create_app
+from app.parsing import MAX_BYTES
 from tests.conftest import new_token
 from tests.files import LINES, make_docx
 
@@ -65,6 +66,49 @@ def test_limits_new_reports_for_one_address(limited):
     assert len(limited.get(URL).json()) == 2
     assert limited.get("/api/v1/health", headers={HEADER: address}).status_code == 200
     assert upload(limited, new_address(), three).status_code == 201
+
+
+@pytest.mark.parametrize(
+    ("content", "status"),
+    [
+        (b"plain text", 415),
+        (b"PK" + bytes(MAX_BYTES), 413),
+    ],
+    ids=["wrong type", "too large"],
+)
+def test_a_file_refused_without_reading_costs_nothing(limited, content, status):
+    address = new_address()
+    # More than the daily uploads and the free rejections together.
+    for _ in range(5):
+        assert upload(limited, address, content).status_code == status
+
+    for word in ("one", "two"):
+        assert upload(limited, address, make_docx([*LINES, word])).status_code == 201
+
+
+@pytest.mark.parametrize(
+    "bad",
+    [b"PK but not a real document", make_docx(["Too short"])],
+    ids=["damaged", "no text"],
+)
+def test_a_few_unreadable_files_cost_no_upload(limited, bad):
+    address = new_address()
+    for _ in range(2):
+        assert upload(limited, address, bad).status_code == 422
+
+    for word in ("one", "two"):
+        assert upload(limited, address, make_docx([*LINES, word])).status_code == 201
+
+
+def test_repeated_unreadable_files_are_limited(limited):
+    address = new_address()
+    bad = make_docx(["Too short"])
+    # Two free rejections, then two that use up the day's uploads.
+    for _ in range(4):
+        assert upload(limited, address, bad).status_code == 422
+
+    assert upload(limited, address, bad).status_code == 429
+    assert upload(limited, address, make_docx()).status_code == 429
 
 
 def request_from(host: str, headers: dict[str, str]) -> Request:

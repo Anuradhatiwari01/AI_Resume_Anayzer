@@ -3,7 +3,7 @@
 import uuid
 from datetime import UTC, date, datetime, timedelta
 
-from sqlalchemy import delete, func, select
+from sqlalchemy import delete, func, select, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
@@ -104,3 +104,14 @@ def reserve_upload(session: Session, client_hash: str, limit: int, day: date | N
     """Count one analysis for one visitor (UTC day). False when they have none left."""
     key = {"day": day or _today(), "client_hash": client_hash}
     return _reserve(session, UploadUsage, key, limit)
+
+
+def release_upload(session: Session, client_hash: str) -> None:
+    """Undo one reserve_upload."""
+    statement = update(UploadUsage).where(
+        UploadUsage.day == _today(),
+        UploadUsage.client_hash == client_hash,
+        UploadUsage.requests > 0,
+    )
+    session.execute(statement.values(requests=UploadUsage.requests - 1))
+    session.commit()

@@ -5,11 +5,11 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Form, Query, Request, Response, UploadFile
 from sqlalchemy.orm import Session
 
-from app.api.limits import take_upload
+from app.api.limits import excuse_upload, take_upload
 from app.api.owner import get_owner_hash
 from app.db import get_session, repository
 from app.errors import AppError
-from app.parsing import MAX_BYTES
+from app.parsing import MAX_BYTES, check_file
 from app.pipeline import analyze
 from app.schemas import ErrorResponse, Report, ReportSummary
 from app.scoring.score import SCORING_VERSION
@@ -83,9 +83,15 @@ def create_analysis(
         response.status_code = 200
         return saved
 
+    # A wrong type or size is refused before it can cost an upload.
+    check_file(content, file.filename or "")
     # Counted here, so that a saved report costs nothing to open again.
     take_upload(request, session)
-    report = analyze(content, file.filename or "", description, title, advisor)
+    try:
+        report = analyze(content, file.filename or "", description, title, advisor)
+    except AppError:
+        excuse_upload(request, session)
+        raise
     report.id = repository.save(session, report, owner, input_hash)
     return report
 

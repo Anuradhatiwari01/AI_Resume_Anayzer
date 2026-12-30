@@ -44,16 +44,20 @@ def client_address(request: Request, header: str) -> str:
     return str(parsed)
 
 
+def _client_hash(request: Request, counter: str = "") -> str:
+    settings = request.app.state.settings
+    # Keyed with a secret, so the stored value cannot be turned back into an address.
+    return hmac.new(
+        settings.database_url.encode(),
+        (counter + client_address(request, settings.client_ip_header)).encode(),
+        hashlib.sha256,
+    ).hexdigest()
+
+
 def take_upload(request: Request, session: Session) -> None:
     """Count one analysis against the visitor's day, or refuse it."""
     settings = request.app.state.settings
-    # Keyed with a secret, so the stored value cannot be turned back into an address.
-    client = hmac.new(
-        settings.database_url.encode(),
-        client_address(request, settings.client_ip_header).encode(),
-        hashlib.sha256,
-    ).hexdigest()
-    if repository.reserve_upload(session, client, settings.uploads_per_day):
+    if repository.reserve_upload(session, _client_hash(request), settings.uploads_per_day):
         return
     now = datetime.now(UTC)
     midnight = datetime.combine(now.date() + timedelta(days=1), time(), UTC)
@@ -63,3 +67,13 @@ def take_upload(request: Request, session: Session) -> None:
         "It resets at midnight UTC.",
         retry_after=int((midnight - now).total_seconds()) + 1,
     )
+
+
+def excuse_upload(request: Request, session: Session) -> None:
+    """Give back the upload taken for a file that was then rejected.
+
+    Reading a bad file costs the server too, so only as many a day as there are uploads.
+    """
+    limit = request.app.state.settings.uploads_per_day
+    if repository.reserve_upload(session, _client_hash(request, "rejected "), limit):
+        repository.release_upload(session, _client_hash(request))

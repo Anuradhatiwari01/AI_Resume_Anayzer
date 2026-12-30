@@ -3,7 +3,7 @@ import re
 import threading
 import unicodedata
 import zipfile
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from itertools import islice
 from pathlib import Path
 
@@ -27,19 +27,22 @@ MAX_TEXT_CHARS = 50_000  # far more than a resume holds
 _one_at_a_time = threading.Lock()
 
 
-def extract_text(content: bytes, file_name: str) -> str:
-    """Return the text of a PDF or DOCX file, or raise AppError."""
+def check_file(content: bytes, file_name: str) -> Callable[[bytes], str]:
+    """Refuse a file by its size, name and first bytes, else return its reader."""
     if len(content) > MAX_BYTES:
         raise AppError("FILE_TOO_LARGE", "The file is larger than 5 MB.")
 
     suffix = Path(file_name).suffix.lower()
     if suffix == ".pdf" and content.startswith(b"%PDF-"):
-        reader = _read_pdf
-    elif suffix == ".docx" and content.startswith(b"PK"):
-        reader = _read_docx
-    else:
-        raise AppError("INVALID_FILE_TYPE", "Only PDF and DOCX files are supported.")
+        return _read_pdf
+    if suffix == ".docx" and content.startswith(b"PK"):
+        return _read_docx
+    raise AppError("INVALID_FILE_TYPE", "Only PDF and DOCX files are supported.")
 
+
+def extract_text(content: bytes, file_name: str) -> str:
+    """Return the text of a PDF or DOCX file, or raise AppError."""
+    reader = check_file(content, file_name)
     try:
         with _one_at_a_time:
             text = reader(content)

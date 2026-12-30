@@ -45,7 +45,7 @@ Added in Phase 8.
 | `client_hash` | char(64) | keyed hash (HMAC-SHA256) of the visitor's network address |
 | `requests` | integer | not null, default 0 |
 
-Limits how many new reports one address can make in a day. The address itself is never stored, and rows from earlier days are deleted by cleanup.
+Limits how many new reports one address can make in a day. A second row for the same address, under its own hash, counts the rejected files that were not charged. The address itself is never stored, and rows from earlier days are deleted by cleanup.
 
 ## Why one JSON column
 
