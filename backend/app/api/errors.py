@@ -9,6 +9,7 @@ from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException
 
 from app.errors import AppError, ErrorCode
+from app.logs import request_id
 from app.schemas import ErrorDetail, ErrorResponse
 
 logger = logging.getLogger("app.requests")
@@ -59,6 +60,7 @@ def add_error_handling(app: FastAPI) -> None:
     @app.middleware("http")
     async def request_context(request: Request, call_next):
         request.state.request_id = uuid.uuid4().hex
+        request_id.set(request.state.request_id)
         started = time.perf_counter()
         try:
             response = await call_next(request)

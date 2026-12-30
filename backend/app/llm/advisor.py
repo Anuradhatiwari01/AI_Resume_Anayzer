@@ -5,12 +5,14 @@ import logging
 import time
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
+from contextvars import copy_context
 from dataclasses import dataclass
 
 import httpx2
 
 from app.llm.checking import Reply, check
 from app.llm.redaction import mask, redact_resume
+from app.logs import request_id
 from app.schemas import Ai, Recommendation
 
 MODEL = "openai/gpt-oss-120b"
@@ -81,7 +83,17 @@ class Groq:
         if response.status_code in (401, 403, 413, 429):
             raise Refused(f"HTTP {response.status_code}")
         response.raise_for_status()
-        return response.json()["choices"][0]["message"]["content"]
+        body = response.json()
+        # Logged here, so that a reply that is later rejected still counts.
+        usage = body.get("usage") or {}
+        logger.info(
+            "request_id=%s llm prompt_tokens=%s completion_tokens=%s total_tokens=%s",
+            request_id.get(),
+            usage.get("prompt_tokens"),
+            usage.get("completion_tokens"),
+            usage.get("total_tokens"),
+        )
+        return body["choices"][0]["message"]["content"]
 
 
 @dataclass
@@ -107,14 +119,15 @@ class Advisor:
             {"resume": sent, "job": job_sent, "missing_skills": missing}, ensure_ascii=False
         )
         pool = ThreadPoolExecutor(max_workers=1)
-        future = pool.submit(self._ask, message, deadline)
+        # A new thread starts without the request id unless the context goes with it.
+        future = pool.submit(copy_context().run, self._ask, message, deadline)
         pool.shutdown(wait=False)
 
         def review() -> tuple[Ai, list[Recommendation], list[str]]:
             try:
                 reply = future.result(timeout=max(0, deadline - time.monotonic()))
             except TimeoutError:
-                logger.warning("llm gave no answer in time")
+                logger.warning("request_id=%s llm gave no answer in time", request_id.get())
                 reply = None
             if reply is None:
                 return Ai(status="unavailable"), [], []
@@ -127,20 +140,38 @@ class Advisor:
         return review
 
     def _ask(self, message: str, deadline: float) -> Reply | None:
+        started = time.perf_counter()
+        reply, outcome, calls = None, "no_time", 0
         for attempt in (1, 2):
             left = deadline - time.monotonic()
             if left <= 0:
                 break
             try:
                 if not self.reserve():
-                    logger.warning("llm daily budget is used up")
+                    outcome = "budget_used_up"
                     break
-                reply = self.provider(message, min(ATTEMPT_SECONDS, left))
-                return Reply.model_validate_json(reply)
+                calls += 1
+                raw = self.provider(message, min(ATTEMPT_SECONDS, left))
+                reply, outcome = Reply.model_validate_json(raw), "ok"
+                break
             except Refused as error:
-                logger.warning("llm refused: %s", error)
+                logger.warning("request_id=%s llm refused: %s", request_id.get(), error)
+                outcome = "refused"
                 break
             except Exception as error:
                 # Only the type: the message can contain resume text.
-                logger.warning("llm attempt=%s failed: %s", attempt, type(error).__name__)
-        return None
+                logger.warning(
+                    "request_id=%s llm attempt=%s failed: %s",
+                    request_id.get(),
+                    attempt,
+                    type(error).__name__,
+                )
+                outcome = "failed"
+        logger.info(
+            "request_id=%s llm outcome=%s calls=%s ms=%.0f",
+            request_id.get(),
+            outcome,
+            calls,
+            (time.perf_counter() - started) * 1000,
+        )
+        return reply

@@ -2,12 +2,14 @@
 
 import logging
 import threading
+import traceback
 from typing import Literal
 
 import numpy as np
 
 from app.extraction.contact import EMAIL, PHONE
 from app.extraction.skills import affirmed
+from app.logs import request_id
 from app.matching.skills import evidence_line
 from app.scoring.quality import BULLET
 
@@ -104,9 +106,15 @@ def match_requirements(
         return [(evidence_line(requirement), None) for requirement in requirements]
     try:
         vectors = _embed([text[:MAX_LINE_CHARS] for text in (*requirements, *lines)])
-    except Exception:
+    except Exception as error:
         # The download, the runtime and memory can each fail in their own way.
-        logger.exception("Embedding model unavailable")
+        # Not logger.exception: the message can hold resume or job text.
+        logger.error(
+            "request_id=%s Embedding model unavailable: %s\n%s",
+            request_id.get(),
+            type(error).__name__,
+            "".join(traceback.format_tb(error.__traceback__)),
+        )
         return None
     scores = vectors[: len(requirements)] @ vectors[len(requirements) :].T
     return [
