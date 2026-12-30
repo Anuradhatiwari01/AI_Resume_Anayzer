@@ -57,7 +57,7 @@ The resume file and its full text are discarded after analysis. Only the report 
 |---|---|---|
 | Required skills | 40 | Share of required skills found ("A or B" counts once) |
 | Relevant experience | 25 | Share of job duties with a resume line close in meaning |
-| Resume quality | 15 | Contact details, sections, bullet points with numbers, length |
+| Resume quality | 15 | Contact details, sections, bullet points with measured results, length |
 | Preferred skills | 10 | Share of preferred skills found |
 | Years of experience | 10 | Found years against required years |
 
