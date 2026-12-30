@@ -51,6 +51,15 @@ In Render, under **Environment**, set `ALLOWED_ORIGINS` to the Vercel address, f
 4. In Neon's SQL editor, run `select requests from upload_usage;`. After one upload from your laptop and one from a phone on mobile data there should be two rows. One row means every visitor shares one limit.
 5. Note the upload time and Render's memory graph in [Decisions](DECISIONS.md).
 
+## Health checks
+
+| Path under `/api/v1` | Status code | Use |
+|---|---|---|
+| `/health` | 200 while the server runs | Render's health check, set in `render.yaml` |
+| `/ready` | 503 when the database does not answer | Monitoring, and checking a deploy by hand |
+
+Do not point Render's health check at `/ready`. During a database outage Render would [stop sending traffic after 15 seconds and restart the service after 60](https://render.com/docs/health-checks). The restart cannot succeed, because the server updates the tables before it starts, and new deploys would be cancelled.
+
 ## Settings
 
 | Where | Name | Purpose |
