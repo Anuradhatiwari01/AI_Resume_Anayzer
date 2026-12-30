@@ -3,6 +3,7 @@ import uuid
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Form, Query, Request, Response, UploadFile
+from pydantic import AwareDatetime
 from sqlalchemy.orm import Session
 
 from app.api.limits import excuse_upload, take_upload
@@ -98,11 +99,19 @@ def create_analysis(
 
 @router.get("/analyses", responses=_errors(422))
 def list_analyses(
-    owner: Owner, session: Database, limit: Annotated[int, Query(ge=1, le=100)] = 20
+    owner: Owner,
+    session: Database,
+    limit: Annotated[int, Query(ge=1, le=100)] = 20,
+    before: AwareDatetime | None = None,
+    before_id: uuid.UUID | None = None,
 ) -> list[ReportSummary]:
+    """For the next page, send the last item's created_at and id as before and before_id."""
+    if (before is None) != (before_id is None):
+        raise AppError("VALIDATION_ERROR", "Send before and before_id together.")
+    cursor = (before, before_id) if before else None
     return [
         ReportSummary.model_validate(row, from_attributes=True)
-        for row in repository.list_recent(session, owner, limit)
+        for row in repository.list_recent(session, owner, limit, cursor)
     ]
 
 

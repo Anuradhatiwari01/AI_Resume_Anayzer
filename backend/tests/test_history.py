@@ -89,6 +89,58 @@ def test_newest_report_comes_first_and_limit_applies(api):
     assert api.get(URL, params={"limit": 0}).status_code == 422
 
 
+def after(item):
+    return {"before": item["created_at"], "before_id": item["id"]}
+
+
+def test_every_report_is_reached_page_by_page(api, database_url):
+    ids = [upload(api, job_title=str(number)).json()["id"] for number in range(5)]
+    engine = make_engine(database_url)
+    with Session(engine) as session:
+        # The same time for all, so only the id can tell the pages apart.
+        mine = Analysis.id.in_([uuid.UUID(one) for one in ids])
+        session.execute(update(Analysis).where(mine).values(created_at=datetime.now(UTC)))
+        session.commit()
+    engine.dispose()
+
+    seen, cursor = [], {}
+    while page := api.get(URL, params={"limit": 2, **cursor}).json():
+        seen += [item["id"] for item in page]
+        cursor = after(page[-1])
+
+    assert seen == sorted(ids, key=uuid.UUID, reverse=True)
+
+
+def test_the_next_page_survives_a_delete_and_skips_expired_and_foreign_reports(api, database_url):
+    oldest, expired, newest = [upload(api, job_title=title).json() for title in "abc"]
+    engine = make_engine(database_url)
+    with Session(engine) as session:
+        row = Analysis.id == uuid.UUID(expired["id"])
+        session.execute(update(Analysis).where(row).values(expires_at=datetime.now(UTC)))
+        session.commit()
+    engine.dispose()
+    cursor = after(api.get(URL, params={"limit": 1}).json()[0])
+    api.delete(f"{URL}/{newest['id']}")
+
+    assert [item["id"] for item in api.get(URL, params=cursor).json()] == [oldest["id"]]
+    assert api.get(URL, params=cursor, headers=as_other_browser()).json() == []
+
+
+@pytest.mark.parametrize(
+    "params",
+    [
+        {"before": "2026-01-01T00:00:00Z"},
+        {"before_id": str(uuid.UUID(int=0))},
+        {"before": "2026-01-01T00:00:00", "before_id": str(uuid.UUID(int=0))},
+    ],
+)
+def test_half_a_cursor_or_a_time_without_a_zone_is_refused(api, params):
+    response = api.get(URL, params=params)
+
+    assert response.status_code == 422
+    assert response.json()["error"]["code"] == "VALIDATION_ERROR"
+
+
 def test_expired_reports_are_hidden_then_purged(api, database_url):
     content = make_docx()
     report = api.post(URL, files={"file": ("r.docx", content)}).json()

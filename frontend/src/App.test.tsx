@@ -237,6 +237,52 @@ test("cancels a delete with Escape and keeps focus on the button", async () => {
   expect(fetch).toHaveBeenCalledTimes(1);
 });
 
+const summaries = (first: number, count: number) =>
+  Array.from({ length: count }, (_, index) => ({
+    ...SUMMARY,
+    id: `${first + index}`,
+    job_title: `Job ${first + index}`,
+    created_at: `2026-01-02T10:00:00.${first + index}+05:30`,
+  }));
+
+test("loads older reports until there are none left", async () => {
+  // 21 rows: 20 to show and one that says there are more.
+  const fetch = stubServer((url) =>
+    json(url.includes("before") ? summaries(21, 2) : summaries(1, 21)),
+  );
+  const user = userEvent.setup();
+  show("/reports");
+
+  const button = await screen.findByRole("button", { name: "Load more" });
+  expect(screen.getAllByRole("listitem")).toHaveLength(20);
+  await user.click(button);
+
+  expect(await screen.findByText("Job 22")).toBeInTheDocument();
+  expect(screen.getAllByRole("listitem")).toHaveLength(22);
+  expect(screen.queryByRole("button", { name: "Load more" })).not.toBeInTheDocument();
+  expect(screen.getByRole("link", { name: /Job 21/ })).toHaveFocus();
+  const asked = new URL(fetch.mock.lastCall![0], "http://localhost").searchParams;
+  expect(asked.get("before")).toBe("2026-01-02T10:00:00.20+05:30");
+  expect(asked.get("before_id")).toBe("20");
+});
+
+test("keeps the list when loading more fails, and can try again", async () => {
+  const fetch = respond(summaries(1, 21), 200);
+  const user = userEvent.setup();
+  show("/reports");
+  const button = await screen.findByRole("button", { name: "Load more" });
+
+  fetch.mockImplementationOnce(() => json({ error: { message: "Server trouble." } }, 500));
+  await user.click(button);
+
+  expect(await screen.findByRole("alert")).toHaveTextContent("Server trouble.");
+  expect(screen.getAllByRole("listitem")).toHaveLength(20);
+  fetch.mockImplementationOnce(() => json(summaries(21, 1)));
+  await user.click(button);
+  expect(await screen.findByText("Job 21")).toBeInTheDocument();
+  expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+});
+
 test("loads the history again after a server error", async () => {
   const fetch = respond([SUMMARY], 200);
   fetch.mockImplementationOnce(() => json({ error: { message: "Server trouble." } }, 500));

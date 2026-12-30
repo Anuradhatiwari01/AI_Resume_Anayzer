@@ -45,7 +45,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List Analyses */
+        /**
+         * List Analyses
+         * @description For the next page, send the last item's created_at and id as before and before_id.
+         */
         get: operations["list_analyses_api_v1_analyses_get"];
         put?: never;
         /** Create Analysis */
@@ -417,6 +420,8 @@ export interface operations {
         parameters: {
             query?: {
                 limit?: number;
+                before?: string | null;
+                before_id?: string | null;
             };
             header?: {
                 "x-owner-token"?: string | null;

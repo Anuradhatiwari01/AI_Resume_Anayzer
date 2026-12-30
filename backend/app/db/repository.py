@@ -3,7 +3,7 @@
 import uuid
 from datetime import UTC, date, datetime, timedelta
 
-from sqlalchemy import delete, func, select, update
+from sqlalchemy import delete, func, select, tuple_, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
@@ -53,9 +53,16 @@ def save(session: Session, report: Report, owner_hash: str, input_hash: str) -> 
     return stored_id
 
 
-def list_recent(session: Session, owner_hash: str, limit: int) -> list[Analysis]:
-    query = select(Analysis).where(*_owned(owner_hash)).order_by(Analysis.created_at.desc())
-    return list(session.scalars(query.limit(limit)))
+def list_recent(
+    session: Session, owner_hash: str, limit: int, before: tuple[datetime, uuid.UUID] | None = None
+) -> list[Analysis]:
+    """Newest first. `before` is the (created_at, id) of the last row already seen."""
+    # The id settles ties, so a page boundary neither skips nor repeats a row.
+    position = (Analysis.created_at, Analysis.id)
+    query = select(Analysis).where(*_owned(owner_hash))
+    if before:
+        query = query.where(tuple_(*position) < before)
+    return list(session.scalars(query.order_by(*(c.desc() for c in position)).limit(limit)))
 
 
 def get(session: Session, owner_hash: str, analysis_id: uuid.UUID) -> Report | None:
