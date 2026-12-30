@@ -6,6 +6,7 @@ services:
     plan: free
     region: singapore
     rootDir: backend
+    # Liveness, not /api/v1/ready: a database outage must not restart or block the service.
     healthCheckPath: /api/v1/health
     # Deploy only commits whose CI checks passed.
     autoDeployTrigger: checksPass
