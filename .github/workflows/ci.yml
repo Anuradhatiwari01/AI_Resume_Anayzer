@@ -46,6 +46,17 @@ jobs:
       - name: Reading accuracy is not below the baseline
         run: python -m eval
 
+  # Its own job, so a new advisory does not hide the test results.
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      # The dev lock holds everything in the production one too.
+      # Ignored: Pillow's ImageMath crash has no fixed release, and nothing here calls ImageMath.
+      - run: >-
+          pipx run pip-audit==2.10.1 -r backend/requirements-dev.txt --require-hashes --disable-pip
+          --ignore-vuln CVE-2026-137940
+
   frontend:
     runs-on: ubuntu-latest
     defaults:
