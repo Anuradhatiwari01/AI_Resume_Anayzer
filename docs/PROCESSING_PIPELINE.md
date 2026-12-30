@@ -133,7 +133,9 @@ The two groups overlap a little, so the cut-off prefers missing a match over cla
 
 ## Resume quality checks
 
-Contact details present; experience, education and skills sections present; bullets used; bullets containing numbers; sensible length.
+Contact details present; experience, education and skills sections present, each with text under its heading; at least three bullets of three words or more; at least 30% of those bullets with a measured result; sensible length.
+
+A measured result is money, a percentage, a change ("by 40", "top 10") or a count ("4 teams", "250 ms"). Years, `24/7` and digits inside names (`S3`, `HTML5`) do not count. A version followed by a word ("Java 8 streams") is still read as a count, and filler written in sentences under each heading still passes: these rules check form, not truth.
 
 This is **not** a real ATS result. No standard ATS score exists, so the app calls it "resume quality".
 
