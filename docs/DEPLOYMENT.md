@@ -69,6 +69,24 @@ Do not point Render's health check at `/ready`. During a database outage Render 
 | Render | `UPLOADS_PER_DAY`, `LLM_DAILY_LIMIT` | Optional; defaults 20 and 90 |
 | Vercel | `VITE_API_URL` | The backend's address |
 
+## Python dependencies
+
+Docker and CI install `backend/requirements.txt` and `requirements-dev.txt`. These are lock files: every package, sub-packages included, with its version and hash. Do not edit them by hand. The packages the code uses are listed in `requirements.in` and `requirements-dev.in`.
+
+To update, install [uv](https://docs.astral.sh/uv/) once (`pip install uv`), change the `.in` file if needed, then run both commands from `backend/`, in this order:
+
+```powershell
+uv pip compile requirements.in --universal --python-version 3.13 --generate-hashes -o requirements.txt
+```
+
+```powershell
+uv pip compile requirements-dev.in --universal --python-version 3.13 --generate-hashes -c requirements.txt -o requirements-dev.txt
+```
+
+Versions already in the lock stay as they are. Add `--upgrade-package <name>` to both commands to move one package, or `--upgrade` to move everything not fixed in a `.in` file. After changing a parsing or model library, run `python -m eval`.
+
+CI checks the locked versions against known vulnerabilities with `pip-audit`. A failure also stops Render from deploying. Upgrade the package; if no fixed release exists, check that the app cannot reach the flaw and add `--ignore-vuln <id>` in [`ci.yml`](../.github/workflows/ci.yml). Remove the ignore once a fix is out.
+
 ## What to expect on the free plans
 
 - Render sleeps after 15 idle minutes. The next visit takes about a minute, and the site says it is waking up.
