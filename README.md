@@ -100,12 +100,13 @@ Base path `/api/v1`. Report requests carry an `X-Owner-Token` header.
 | `GET /analyses/{id}` | Read one report |
 | `DELETE /analyses/{id}` | Delete one report |
 | `GET /health` | Server, database and model status |
+| `GET /ready` | 503 when the database is down |
 
 ## Testing
 
 | Suite | Tests | Covers |
 |---|---|---|
-| Backend (pytest) | 161 | Parsing, matching, scoring, history, limits, LLM failures |
+| Backend (pytest) | 311 | Parsing, matching, scoring, history, limits, LLM failures |
 | Frontend (Vitest) | 20 | Pages and states |
 | End to end (Playwright) | 2 | Upload to delete on desktop and phone, with accessibility checks |
 

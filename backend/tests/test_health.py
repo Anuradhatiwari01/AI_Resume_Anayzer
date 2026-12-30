@@ -7,6 +7,8 @@ from fastapi.testclient import TestClient
 from app.config import Settings
 from app.main import create_app
 
+UNREACHABLE = "postgresql://user:secret@127.0.0.1:1/none"
+
 
 def client(database_url: str | None) -> TestClient:
     return TestClient(create_app(Settings(_env_file=None, database_url=database_url)))
@@ -22,8 +24,9 @@ def test_health_without_database():
 
 
 def test_health_reports_unreachable_database():
-    response = client("postgresql://user:secret@127.0.0.1:1/none").get("/api/v1/health")
+    response = client(UNREACHABLE).get("/api/v1/health")
 
+    assert response.status_code == 200
     assert response.json()["database"] == "unavailable"
     assert "secret" not in response.text
 
@@ -47,7 +50,27 @@ def test_health_answers_in_time_when_the_database_is_silent(monkeypatch):
 
 
 def test_health_with_database(database_url):
-    assert client(database_url).get("/api/v1/health").json()["database"] == "ok"
+    response = client(database_url).get("/api/v1/health")
+
+    assert response.status_code == 200
+    assert response.json()["database"] == "ok"
+
+
+@pytest.mark.parametrize(
+    ("url", "database"), [(None, "not_configured"), (UNREACHABLE, "unavailable")]
+)
+def test_not_ready_without_database(url, database):
+    response = client(url).get("/api/v1/ready")
+
+    assert response.status_code == 503
+    assert response.json() == {"status": "unavailable", "database": database}
+
+
+def test_ready_with_database(database_url):
+    response = client(database_url).get("/api/v1/ready")
+
+    assert response.status_code == 200
+    assert response.json() == {"status": "ok", "database": "ok"}
 
 
 @pytest.mark.parametrize(

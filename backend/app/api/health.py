@@ -3,7 +3,7 @@ import logging
 from typing import Literal
 
 import psycopg
-from fastapi import APIRouter, Request
+from fastapi import APIRouter, Request, Response
 from pydantic import BaseModel
 
 from app.matching.semantic import ModelStatus, model_status
@@ -21,6 +21,11 @@ class Health(BaseModel):
     status: Literal["ok"]
     database: DatabaseStatus
     model: ModelStatus
+
+
+class Readiness(BaseModel):
+    status: Literal["ok", "unavailable"]
+    database: DatabaseStatus
 
 
 def database_status(url: str | None) -> DatabaseStatus:
@@ -47,3 +52,12 @@ async def health(request: Request) -> Health:
         logger.warning("database check timed out")
         database = "unavailable"
     return Health(status="ok", database=database, model=model_status())
+
+
+# Not for the host's health check: a database outage would get a healthy server restarted.
+@router.get("/ready", responses={503: {"model": Readiness}})
+def ready(request: Request, response: Response) -> Readiness:
+    database = database_status(request.app.state.settings.database_url)
+    if database != "ok":
+        response.status_code = 503
+    return Readiness(status="ok" if database == "ok" else "unavailable", database=database)
