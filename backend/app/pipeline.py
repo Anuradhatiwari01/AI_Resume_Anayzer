@@ -1,3 +1,4 @@
+import time
 import uuid
 from datetime import UTC, date, datetime
 from pathlib import PurePath
@@ -8,6 +9,7 @@ from app.extraction.sections import split_sections
 from app.extraction.skills import affirmed, find_skills
 from app.jobs import JobFacts, analyze_job
 from app.llm.advisor import Advisor
+from app.logs import log_stage
 from app.matching.semantic import match_requirements, work_lines
 from app.matching.skills import either, match_skills
 from app.parsing import clean_text, extract_text
@@ -32,11 +34,13 @@ def analyze(
     job_title: str | None = None,
     advisor: Advisor | None = None,
 ) -> Report:
+    started = time.perf_counter()
     text = extract_text(content, file_name)
     sections = split_sections(text)
     now = datetime.now(UTC)
     facts = read_resume(text, sections, now.date())
     quality, checks = run_checks(text, sections)
+    started = log_stage("parse", started)
 
     job_text = clean_text(job_description or "")
     job = analyze_job(job_text) if job_text else JobFacts()
@@ -74,6 +78,7 @@ def analyze(
             "No known skills were found in the job description, so only resume quality is scored."
         )
     score, components = overall(parts)
+    started = log_stage("match", started)
 
     years_short = (
         is_job_match and bool(job.min_years) and ((facts.experience_years or 0) < job.min_years)
@@ -81,6 +86,9 @@ def analyze(
     importances = (("required", required), ("preferred", preferred))
     lacking = [[either(choice) for choice in missing] for _, missing in (required, preferred)]
     ai, advice, ai_warnings = review() if review else (Ai(), [], [])
+    if review:
+        # The call runs during matching, so this is only what the upload still waited.
+        log_stage("llm_wait", started)
     return Report(
         id=uuid.uuid4(),
         created_at=now,
