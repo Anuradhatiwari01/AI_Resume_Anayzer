@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { Link } from "react-router-dom";
 
 import { canRetry, deleteReport, errorText, listReports, type ReportSummary } from "../api/client";
@@ -13,12 +14,21 @@ export default function HistoryPage() {
   const [items, setItems] = useState<ReportSummary[] | null>(null);
   const [problem, setProblem] = useState<Problem | null>(null);
   const [attempt, setAttempt] = useState(0);
-  const [deleted, setDeleted] = useState(false);
+  const [more, setMore] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
+  // Shown beside the button, far below the other messages.
+  const [moreError, setMoreError] = useState("");
+  // Read out by screen readers.
+  const [notice, setNotice] = useState("");
   const heading = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
-    listReports().then(setItems, (error) =>
-      setProblem({ message: errorText(error), retry: canRetry(error) }),
+    listReports().then(
+      (page) => {
+        setItems(page.items);
+        setMore(page.more);
+      },
+      (error) => setProblem({ message: errorText(error), retry: canRetry(error) }),
     );
   }, [attempt]);
 
@@ -27,13 +37,38 @@ export default function HistoryPage() {
     setAttempt(attempt + 1);
   }
 
+  async function loadMore() {
+    if (loadingMore) return;
+    setLoadingMore(true);
+    setMoreError("");
+    setNotice("");
+    try {
+      const page = await listReports(items?.at(-1));
+      // Drawn at once, so that the new links exist to take the focus.
+      flushSync(() => {
+        setItems((current) => [...(current ?? []), ...page.items]);
+        setMore(page.more);
+        setNotice("More reports loaded.");
+      });
+      // The button is gone after the last page, so focus moves to the first new report.
+      if (!page.more && page.items[0]) {
+        document.querySelector<HTMLElement>(`a[href="/reports/${page.items[0].id}"]`)?.focus();
+      }
+    } catch (error) {
+      // The button stays, so it is the way to try again.
+      setMoreError(errorText(error));
+    } finally {
+      setLoadingMore(false);
+    }
+  }
+
   async function remove(id: string) {
     setProblem(null);
-    setDeleted(false);
+    setNotice("");
     try {
       await deleteReport(id);
       setItems((current) => current?.filter((item) => item.id !== id) ?? null);
-      setDeleted(true);
+      setNotice("Report deleted.");
       // The pressed button is gone, so focus needs a new place.
       heading.current?.focus();
     } catch (error) {
@@ -50,7 +85,7 @@ export default function HistoryPage() {
         Saved for this browser only, for 30 days.
       </p>
       <p role="status" className="sr-only">
-        {deleted ? "Report deleted." : ""}
+        {notice}
       </p>
       {problem && (
         <div className="mb-4">
@@ -58,7 +93,7 @@ export default function HistoryPage() {
         </div>
       )}
       {items === null && !problem && <Loading text="Loading..." />}
-      {items?.length === 0 && (
+      {items?.length === 0 && !more && (
         <p className="text-center text-zinc-400">
           Nothing yet.{" "}
           <Link to="/" className="text-violet-300 underline">
@@ -67,6 +102,20 @@ export default function HistoryPage() {
         </p>
       )}
       {items && <HistoryList items={items} onDelete={remove} />}
+      {more && (
+        <div className="mt-6 space-y-3 text-center">
+          {moreError && <ErrorMessage message={moreError} />}
+          {/* aria-disabled, not disabled, which would drop the focus. */}
+          <button
+            type="button"
+            onClick={loadMore}
+            aria-disabled={loadingMore}
+            className="cursor-pointer rounded-xl border border-zinc-500 px-4 py-2 font-semibold hover:border-violet-400 aria-disabled:cursor-default aria-disabled:opacity-60"
+          >
+            {loadingMore ? "Loading..." : "Load more"}
+          </button>
+        </div>
+      )}
     </section>
   );
 }

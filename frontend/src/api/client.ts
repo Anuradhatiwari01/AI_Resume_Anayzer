@@ -75,8 +75,18 @@ export async function analyzeResume(file: File, job: Job): Promise<Report> {
   return (await response.json()) as Report;
 }
 
-export async function listReports(): Promise<ReportSummary[]> {
-  return (await (await request("/analyses")).json()) as ReportSummary[];
+const PAGE_SIZE = 20;
+
+/** One page of history, newest first. `last` is the oldest report already shown. */
+export async function listReports(last?: ReportSummary) {
+  // One row more than shown says whether there is another page.
+  const query = new URLSearchParams({ limit: String(PAGE_SIZE + 1) });
+  if (last) {
+    query.set("before", last.created_at);
+    query.set("before_id", last.id);
+  }
+  const rows = (await (await request(`/analyses?${query}`)).json()) as ReportSummary[];
+  return { items: rows.slice(0, PAGE_SIZE), more: rows.length > PAGE_SIZE };
 }
 
 export async function getReport(id: string): Promise<Report> {
